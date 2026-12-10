@@ -152,9 +152,48 @@ export function genereaza(seed, n) {
     motive[c] = rnd() < 0.45 ? 1 + Math.floor(rnd() * (MOTIVE - 1)) : 0;
   }
 
-  let ideal = 0;
-  for (let c = 0; c < n * n; c++) ideal += pasiPana(start[c], sol[c]);
+  let idealSol = 0;
+  for (let c = 0; c < n * n; c++) idealSol += pasiPana(start[c], sol[c]);
+  const ideal = idealMinim(start, n, sursa, idealSol).cost;
   return { n, sursa, sol, start, culori, motive, ideal };
+}
+
+/**
+ * Cele mai puține apăsări (în sensul acelor) care rezolvă vitraliul, peste TOATE așezările valide,
+ * nu doar față de soluția generatorului. Căutare pe rânduri cu tăieri: fiecare bucată trebuie să se
+ * potrivească cu vecinul de sus și cu cel din stânga, nimic nu iese în ramă, iar o ramură se oprește
+ * când costul ei atinge cel mai bun găsit. Plafonul de noduri ține căutarea scurtă și în browser.
+ * Întoarce { cost, masti } (masti = null dacă nimic nu bate limita de pornire).
+ */
+export function idealMinim(start, n, sursa, limita = Infinity, plafon = 2000000) {
+  const N2 = n * n, m = new Uint8Array(N2);
+  const variante = [];
+  for (let c = 0; c < N2; c++) {
+    const vazute = new Map();
+    for (let k = 0; k < 4; k++) { const x = roteste(start[c], k); if (!vazute.has(x)) vazute.set(x, k); }
+    variante.push([...vazute].sort((p, q) => p[1] - q[1]));
+  }
+  let best = limita, bestM = null, noduri = 0;
+  const cauta = (c, cost) => {
+    if (cost >= best || noduri++ > plafon) return;
+    if (c === N2) {
+      if (rezolvat(m, n, sursa)) { best = cost; bestM = Uint8Array.from(m); }
+      return;
+    }
+    const r = (c / n) | 0, k = c % n;
+    for (const [x, pasi] of variante[c]) {
+      if (r === 0) { if (!!(x & N) !== (c === sursa)) continue; }
+      else if (!!(x & N) !== !!(m[c - n] & S)) continue;
+      if (k === 0) { if (x & V) continue; }
+      else if (!!(x & V) !== !!(m[c - 1] & E)) continue;
+      if (k === n - 1 && (x & E)) continue;
+      if (r === n - 1 && (x & S)) continue;
+      m[c] = x;
+      cauta(c + 1, cost + pasi);
+    }
+  };
+  cauta(0, 0);
+  return { cost: bestM ? best : limita, masti: bestM, noduri };
 }
 
 /* ─── Ziua ─── */

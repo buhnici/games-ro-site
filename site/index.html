@@ -438,9 +438,9 @@ body{
     document.getElementById("urmator-btn").textContent = "Clasice";
   }
 
-  /* Click pe un joc = marcăm ziua (navigarea continuă normal) */
+  /* Click pe un joc = marcăm ziua (navigarea continuă normal), dar nu peste un scor deja salvat azi */
   document.querySelectorAll("[data-play]").forEach((a) => {
-    a.addEventListener("click", () => { if (a.dataset.play) GamesRO.marcheazaJucat(a.dataset.play); });
+    a.addEventListener("click", () => { const s = a.dataset.play; if (s && !GamesRO.eJucatAzi(s)) GamesRO.marcheazaJucat(s); });
   });
 </script>
 </body>

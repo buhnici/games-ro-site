@@ -50,9 +50,12 @@ export const GamesRO = {
     return ziuaRO();
   },
 
-  /** Marchează jocul ca jucat azi (idempotent). Opțional: scorul serializabil. */
-  marcheazaJucat(slug, scor = null) {
-    const k = cheie(slug, ziuaRO());
+  /**
+   * Marchează jocul ca jucat azi (idempotent). Opțional: scorul serializabil și ziua (YYYYMMDD) —
+   * un puzzle zilnic deschis înainte de miezul nopții și rezolvat după îi dă ziua lui, nu pe cea nouă.
+   */
+  marcheazaJucat(slug, scor = null, zi = ziuaRO()) {
+    const k = cheie(slug, zi);
     const val = scor === null ? "1" : JSON.stringify(scor);
     store.setItem(k, val);
   },
@@ -81,8 +84,8 @@ export const GamesRO = {
    * e conținut pentru WhatsApp/clipboard, nu UI-ul site-ului).
    * Returnează "shared" | "copied" | false.
    */
-  async share(slug, emojiGrid, scorText) {
-    const nr = ziuaRO() % 10000;          // număr scurt de ediție, ex. #0827
+  async share(slug, emojiGrid, scorText, zi = ziuaRO()) {
+    const nr = zi % 10000;                // număr scurt de ediție, ex. #0827
     const text = `GAMES.ro · ${slug} #${nr}\n${scorText}\n${emojiGrid}\nhttps://games.ro/joc/${slug}`;
     try {
       if (typeof navigator !== "undefined" && navigator.share) {

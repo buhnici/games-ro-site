@@ -93,7 +93,7 @@ export const TRASEE = [
   {
     id: "sighisoara", nume: "Sighișoara", loc: "Cetatea medievală",
     descriere: "Urcă pe Scara Acoperită, trece pe zid pe lângă turnurile breslelor și coboară spre Turnul cu Ceas.",
-    capat: "Turnul cu Ceas", tragator: { x: 315, y: 340 },
+    capat: "Turnul cu Ceas", tragator: { x: 250, y: 315 },
     puncte: () => {
       const t = testoasa(-60, 610, 0).drept(95).arc(30, -90).semn("scara");
       for (let i = 0; i < 3; i++) t.arc(16, 40).drept(34).arc(16, -80).drept(34).arc(16, 40);      // Scara Acoperită
@@ -156,9 +156,9 @@ export const TRASEE = [
   {
     id: "delta", nume: "Delta Dunării", loc: "Brațul care se varsă în mare",
     descriere: "Un braț al Dunării meandrează printre stuf și nuferi până la mare, unde veghează farul.",
-    capat: "Farul", tragator: { x: 420, y: 592 },
+    capat: "farul de la Sulina", tragator: { x: 420, y: 592 },
     puncte: () => {
-      const R = 34, A = 75, t = testoasa(-60, 84, 0).drept(80);
+      const R = 34, A = 75, t = testoasa(-60, 110, 0).drept(80);
       meandru(t, R, A, 1); t.drept(30); meandru(t, R, A, -1); t.drept(30); meandru(t, R, A, 1); t.drept(20);
       t.arc(88, 180);
       t.drept(40); meandru(t, R, A, -1); t.drept(40); meandru(t, R, A, 1); t.drept(20);
@@ -170,7 +170,7 @@ export const TRASEE = [
   {
     id: "transfagarasan", nume: "Transfăgărășan", loc: "Serpentinele de munte",
     descriere: "Iese din tunelul de sub creastă și coboară în ace de păr, tot mai largi, până la baraj.",
-    capat: "Barajul", tragator: { x: 300, y: 604 },
+    capat: "barajul Vidraru", tragator: { x: 300, y: 604 },
     puncte: () => testoasa(230, -70, 90).drept(100).arc(30, -90)
       .drept(150, 8, 100).arc(36, 180)
       .drept(270, 12, 135).arc(40, -180)
@@ -248,10 +248,30 @@ export function genereazaCulori(seed, n, k) {
 // bile[0] e capul (cel mai aproape de capătul drumului, s mare), ultima e coada. s < 0 = încă în afara traseului.
 
 export function creeazaLant(culori) {
-  return { bile: [], coada: culori.slice(), idUrm: 1 };
+  return { bile: [], coada: culori.slice(), idUrm: 1, inchise: [] };
 }
 
 const atinse = (a, b) => a.s - b.s <= D + ATINS;
+
+/** Rupturile încă deschise dintre două mărgele de aceeași culoare, ca perechi (mărgeaua din față, cea din spate). */
+function rupturiDeschise(b) {
+  const r = [];
+  for (let i = 0; i < b.length - 1; i++) if (b[i].c === b[i + 1].c && b[i].s - b[i + 1].s - D > ATINS) r.push({ fata: b[i].id, spate: b[i + 1].id });
+  return r;
+}
+/**
+ * Dintre rupturile de dinainte, care s-au închis între timp (prin atracție, contact sau o împingere
+ * de la o inserție): aceeași pereche e acum vecină și lipită. O mărgea trasă chiar în ruptură nu
+ * contează ca închidere: pe aceea o verifică inserția însăși.
+ */
+function rupturiInchise(b, rupturi) {
+  const out = [];
+  for (const { fata, spate } of rupturi) {
+    const k = b.findIndex((x) => x.id === spate);
+    if (k > 0 && b[k - 1].id === fata && b[k - 1].s - b[k].s - D <= ATINS) out.push(spate);
+  }
+  return out;
+}
 
 /**
  * Un pas de timp: apar mărgele noi la coadă, motorul împinge coada, bucățile despărțite de o pereche
@@ -265,7 +285,10 @@ export function avanseaza(lant, dt, viteza) {
     const s = b.length ? b[b.length - 1].s - D : -D;
     b.push({ c: lant.coada.shift(), s, id: lant.idUrm++ });
   }
-  if (!b.length) return [];
+  if (!b.length) { lant.inchise = []; return []; }
+  // rupturile de aceeași culoare încă deschise: oricine le închide în pasul ăsta (atracția sau
+  // contactul de la coadă), închiderea trebuie raportată, altfel reacția în lanț se pierde
+  const deschise = rupturiDeschise(b);
   // 2. motorul împinge coada
   b[b.length - 1].s += viteza * dt;
   // 3. atracția: o bucată din față se întoarce dacă la ruptură stau două mărgele de aceeași culoare
@@ -281,6 +304,11 @@ export function avanseaza(lant, dt, viteza) {
   }
   // 4. contactul: nimic nu se suprapune, coada împinge tot ce atinge
   for (let i = b.length - 2; i >= 0; i--) if (b[i].s < b[i + 1].s + D) b[i].s = b[i + 1].s + D;
+  // rupturi închise de contact (nu de atracție) și cele închise de o inserție între pași
+  for (const id of [...rupturiInchise(b, deschise), ...(lant.inchise || [])]) {
+    if (!inchideri.includes(id) && b.some((x) => x.id === id)) inchideri.push(id);
+  }
+  lant.inchise = [];
   return inchideri;
 }
 
@@ -289,9 +317,12 @@ export const indexDupaId = (lant, id) => lant.bile.findIndex((x) => x.id === id)
 /** Inserează o mărgea lângă bila j: în fața ei (spre capătul drumului) sau în spatele ei. Întoarce id-ul noii mărgele. */
 export function insereaza(lant, j, inFata, c) {
   const b = lant.bile;
+  const deschise = rupturiDeschise(b);
   const nou = { c, s: b[j].s + (inFata ? D : 0), id: lant.idUrm++ };
   b.splice(inFata ? j : j + 1, 0, nou);
   for (let i = b.length - 2; i >= 0; i--) if (b[i].s < b[i + 1].s + D) b[i].s = b[i + 1].s + D;
+  // o inserție poate împinge înainte o bucată peste o ruptură de aceeași culoare: o raportează avanseaza
+  lant.inchise = [...(lant.inchise || []), ...rupturiInchise(b, deschise)];
   return nou.id;
 }
 
@@ -304,6 +335,21 @@ export function cautaGrup(lant, k) {
   while (i0 > 0 && b[i0 - 1].c === c && atinse(b[i0 - 1], b[i0])) i0--;
   while (i1 < b.length - 1 && b[i1 + 1].c === c && atinse(b[i1], b[i1 + 1])) i1++;
   return i1 - i0 + 1 >= MIN_GRUP ? [i0, i1] : null;
+}
+
+/**
+ * Plasa de siguranță: un grup lipit de minimum MIN_GRUP mărgele de aceeași culoare, tot pe ecran,
+ * pe care nu l-a prins nicio verificare (n-ar trebui să existe; dacă există, pagina îl sparge).
+ * Întoarce id-ul unei mărgele din grup sau null.
+ */
+export function grupNedetectat(lant) {
+  const b = lant.bile;
+  for (let i = 0; i < b.length; ) {
+    const g = cautaGrup(lant, i);
+    if (g && b[g[1]].s >= 0) return b[g[0]].id;
+    i = g ? g[1] + 1 : i + 1;
+  }
+  return null;
 }
 
 export function elimina(lant, i0, i1) {

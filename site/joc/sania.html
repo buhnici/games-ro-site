@@ -151,6 +151,7 @@ button{font:inherit;color:var(--text)}
 .hud-clopotei{display:flex;align-items:center;gap:6px;font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}
 .hud-clopotei svg{width:18px;height:18px;color:#f5c542;filter:drop-shadow(0 0 4px rgba(245,197,66,0.7))}
 .sunet{
+  z-index:3;
   position:absolute;right:10px;bottom:10px;width:var(--tinta);height:var(--tinta);
   display:flex;align-items:center;justify-content:center;
   border:1px solid rgba(255,255,255,0.28);border-radius:50%;background:rgba(5,6,15,0.45);cursor:pointer;
@@ -317,8 +318,10 @@ const ls = {
 const citesteJSON = (k) => { try { return JSON.parse(ls.get(k)) || null; } catch { return null; } };
 const CHEIE_AZI = `gro:${SLUG}:${ZI}`;          // aceeași cheie pe care o scrie GamesRO.marcheazaJucat
 const CHEIE_RECORD = `gro:${SLUG}:record`;
-let bestAzi = citesteJSON(CHEIE_AZI);
-let record = citesteJSON(CHEIE_RECORD);
+/** Un rezultat salvat e bun doar dacă e obiect cu scor numeric (cardul de pe homepage scrie doar „1”). */
+const citesteRezultat = (k) => { const v = citesteJSON(k); return v && typeof v === "object" && Number.isFinite(v.scor) ? v : null; };
+let bestAzi = citesteRezultat(CHEIE_AZI);
+let record = citesteRezultat(CHEIE_RECORD);
 
 /* ─── Paleta zilei: chei de culoare interpolate după momentul zilei ─── */
 const CHEI = [
@@ -353,7 +356,8 @@ const scena = $("scena"), cv = $("c"), cx = cv.getContext("2d");
 let cssW = 800, cssH = 450, dpr = 1, sc = 1, W = 800, H = 450;
 function redimensioneaza() {
   cssW = scena.clientWidth || 800;
-  cssH = Math.round(cssW < 640 ? Math.min(cssW * 1.05, window.innerHeight * 0.68) : cssW * 0.5625);
+  // pe telefoanele ținute orizontal scena nu trece de înălțimea ecranului: camera se depărtează în loc să taie
+  cssH = Math.round(cssW < 640 ? Math.min(cssW * 1.05, window.innerHeight * 0.68) : Math.min(cssW * 0.5625, window.innerHeight * 0.9));
   cssH = Math.max(cssH, 320);
   scena.style.height = cssH + "px";
   dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -362,8 +366,8 @@ function redimensioneaza() {
   cv.style.width = cssW + "px";
   cv.style.height = cssH + "px";
   const vizibil = cssW < 640 ? 640 : Math.min(cssW, 1000);   // pe telefon, camera se depărtează
-  sc = cssW / vizibil;
-  W = vizibil;
+  sc = cssW < 640 ? cssW / vizibil : Math.min(cssW / vizibil, cssH / (vizibil * 0.5625));
+  W = cssW / sc;
   H = cssH / sc;
 }
 
@@ -1104,7 +1108,8 @@ function actualizeazaHud() {
   if (cheie === hudVechi) return;
   hudVechi = cheie;
   hudMetri.textContent = `${S.formatNumar(S.metri(J.x))} m`;
-  hudPuncte.textContent = `${S.formatNumar(puncte())} PUNCTE`;
+  const p = puncte();
+  hudPuncte.textContent = S.plural(p, "PUNCT", "PUNCTE").replace(/^\d+/, S.formatNumar(p)).toUpperCase();
   hudClop.textContent = clopotei;
 }
 function actualizeazaBord() {
@@ -1130,6 +1135,9 @@ const TITLURI = {
 };
 let rezultat = null;
 function arataFinal() {
+  $("sunet").hidden = true;   // pe ecranul de final nu e nevoie de el, iar pe telefoane înguste ar acoperi Share
+  // după miezul nopții, într-un tab deja deschis, „azi” e altă zi: recitește scorul zilei curente
+  bestAzi = citesteRezultat(`gro:${SLUG}:${GamesRO.seedAzi()}`);
   stare = "final";
   timpFinal = timp;
   const r = { scor: puncte(), metri: S.metri(J.x), salturi, clopotei };
@@ -1169,6 +1177,7 @@ function porneste() {
   tinut = false;
   ecranStart.hidden = true;
   ecranFinal.hidden = true;
+  $("sunet").hidden = false;
   hud.hidden = false;
   hudVechi = "";
   actualizeazaHud();
@@ -1200,7 +1209,7 @@ function apasa() {
   tinut = true;
   if (J.sol || (!J.sarit && J.aerT < 0.1)) sari();   // o fracțiune de secundă de grație după o creastă
 }
-function ridica() { tinut = false; ignoraRidicarea = false; }
+function ridica() { tinut = false; ignoraRidicarea = false; Sunet.init(); }   // pointerup e gestul care deblochează sunetul pe iOS
 
 scena.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button, a, .panou")) return;
@@ -1222,7 +1231,9 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keyup", (e) => {
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") ridica();
 });
-$("sunet").addEventListener("click", () => { Sunet.init(); Sunet.comuta(); });
+// după un click cu mouse-ul, butonul nu păstrează focusul: altfel Space l-ar apăsa în loc să sară
+$("sunet").addEventListener("click", (e) => { Sunet.init(); Sunet.comuta(); if (e.detail > 0) e.currentTarget.blur(); });
+document.querySelector("#reguli summary").addEventListener("click", (e) => { if (e.detail > 0) e.currentTarget.blur(); });
 $("din-nou").addEventListener("click", porneste);
 $("share").addEventListener("click", distribuie);
 
@@ -1295,8 +1306,11 @@ function init() {
   ceas();
   setInterval(ceas, 15000);
   if (!bestAzi && GamesRO.streak(SLUG) === 0) $("reguli").open = true;
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { redimensioneaza(); actualizeazaCamera(0, true); }).observe(scena);
-  else window.addEventListener("resize", () => { redimensioneaza(); actualizeazaCamera(0, true); });
+  // înălțimea scenei depinde și de înălțimea ferestrei (telefon întors), nu doar de lățimea scenei
+  const reface = () => { redimensioneaza(); actualizeazaCamera(0, true); };
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(reface).observe(scena);
+  window.addEventListener("resize", reface);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", reface);
   requestAnimationFrame((t) => { ultim = t; cadru(t); });
 }
 
