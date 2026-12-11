@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hora — GAMES.ro</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Hora: joc de ritm cu un deget. Bate pasul când rozeta ajunge la poartă, adu oameni în horă și instrumente în taraf. Hora zilei e aceeași pentru toți.">
+<link rel="canonical" href="https://games.ro/joc/hora">
+<meta property="og:title" content="Hora — GAMES.ro">
+<meta property="og:description" content="Bate pasul pe ritm, adu oameni în horă și instrumente în taraf. Joc de ritm cu un deget.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://games.ro/joc/hora">
+<style>
+/* ==== SURSA: site-new/tokens.css — nu edita aici ==== */
+:root {
+  --bg-deep: #05060f;
+  --bg-mid: #0b0d1f;
+  --bg-panel: rgba(10, 14, 28, 0.92);
+  --bg-panel-solid: #0a0e1c;
+  --bg-cabinet: rgba(8, 11, 24, 0.96);
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff2e88;
+  --amber: #ffb300;
+  --live: #39ff88;
+  --text: #f2f4ff;
+  --text-dim: #9aa3c0;
+  --text-faint: #5a6284;
+  --font-display: "Avenir Next Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --tracking-display: 0.14em;
+  --tracking-label: 0.22em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --radius-panel: 14px;
+  --radius-cabinet: 10px;
+  --radius-btn: 6px;
+  --border-neon: 1px solid rgba(0, 229, 255, 0.55);
+  --border-neon-strong: 2px solid var(--neon-cyan);
+  --border-magenta: 1px solid rgba(255, 46, 136, 0.5);
+  --glow-cyan: 0 0 10px rgba(0, 229, 255, 0.55), 0 0 28px rgba(0, 229, 255, 0.22), inset 0 0 12px rgba(0, 229, 255, 0.08);
+  --glow-magenta: 0 0 10px rgba(255, 46, 136, 0.5), 0 0 24px rgba(255, 46, 136, 0.2);
+  --glow-amber: 0 0 12px rgba(255, 179, 0, 0.6), 0 0 30px rgba(255, 179, 0, 0.25);
+  --text-glow-cyan: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 229, 255, 0.5);
+  --text-glow-magenta: 0 0 10px var(--neon-magenta);
+  --chromatic: -2px 0 var(--neon-cyan), 2px 0 var(--neon-magenta);
+  --ease-arcade: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --speed-hover: 150ms;
+  --speed-pulse: 3.5s;
+  --speed-marquee: 4s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important} /* clasele cu display:flex/grid nu au voie să învingă atributul hidden */
+:root{
+  --tinta:44px;
+  --bordura:1px;
+}
+body{
+  font-family:var(--font-body);
+  color:var(--text);
+  background:linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-mid) 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.console{max-width:1200px;margin:0 auto;padding:var(--space-4) var(--space-3) var(--space-5)}
+
+/* Header */
+.console-header{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4);
+  border:var(--border-neon-strong);border-radius:var(--radius-panel);
+  background:linear-gradient(135deg,rgba(0,229,255,0.10) 0%,var(--bg-panel-solid) 100%);
+}
+.logo-glow{
+  font-family:var(--font-mono);font-weight:700;font-size:1.3rem;
+  letter-spacing:var(--tracking-display);color:var(--text);
+  text-shadow:var(--chromatic),var(--text-glow-cyan);
+  text-decoration:none;
+}
+.logo-glow span{color:var(--neon-magenta);text-shadow:var(--text-glow-magenta)}
+.player-status{display:flex;gap:var(--space-4);font-family:var(--font-mono);font-size:0.85rem}
+.status-label{color:var(--text-dim);text-transform:uppercase;letter-spacing:var(--tracking-label);font-size:0.7rem}
+.status-value{color:var(--text);font-weight:700}
+.clock{text-align:right;font-family:var(--font-mono)}
+.clock-time{font-size:1rem;color:var(--neon-cyan)}
+.clock-date{font-size:0.7rem;color:var(--text-dim)}
+
+:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:3px}
+button{font:inherit;color:var(--text)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.game-title{
+  font-family:var(--font-display);font-size:2rem;letter-spacing:var(--tracking-display);
+  text-transform:uppercase;color:var(--text);
+  text-shadow:var(--chromatic),var(--text-glow-cyan);
+  text-align:center;margin:var(--space-4) 0 var(--space-3);
+}
+.game-instructions{
+  font-size:0.9rem;line-height:1.5;color:var(--text-dim);text-align:center;margin-bottom:var(--space-4);
+  max-width:600px;margin-left:auto;margin-right:auto;
+}
+.joc{max-width:520px;margin:0 auto}
+
+.bord{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2) var(--space-4);
+  margin-bottom:var(--space-3);font-family:var(--font-mono);
+}
+.bord-item{display:flex;align-items:baseline;gap:var(--space-2)}
+.bord-label{font-size:0.7rem;letter-spacing:var(--tracking-label);color:var(--text-dim)}
+.bord-val{font-size:1rem;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+
+.reguli{
+  margin-bottom:var(--space-3);border:var(--bordura) solid var(--text-faint);border-radius:var(--radius-btn);
+  background:var(--bg-cabinet);
+}
+.reguli summary{
+  display:flex;align-items:center;gap:var(--space-2);min-height:var(--tinta);padding:var(--space-2) var(--space-3);
+  cursor:pointer;list-style:none;color:var(--text);
+  font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:var(--tracking-display);text-transform:uppercase;
+}
+.reguli summary::-webkit-details-marker{display:none}
+.reguli summary svg{width:14px;height:14px;flex:none;color:var(--neon-cyan);transition:transform var(--speed-hover) ease}
+.reguli[open] summary svg{transform:rotate(90deg)}
+.reguli summary:hover{color:var(--neon-cyan)}
+.reguli-text{padding:0 var(--space-3) var(--space-3);font-size:0.88rem;line-height:1.5;color:var(--text-dim)}
+.sincron{display:flex;align-items:center;justify-content:center;gap:var(--space-2);flex-wrap:wrap;padding:0 var(--space-3) var(--space-3);font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim)}
+.sincron b{color:var(--text);min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Scena */
+.scena{
+  position:relative;width:100%;max-width:480px;margin:0 auto var(--space-3);overflow:hidden;
+  border:var(--border-neon);border-radius:var(--radius-panel);box-shadow:var(--glow-cyan);background:#05060f;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+.scena canvas{display:block;width:100%}
+.butoane{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:3}
+.buton-rotund{
+  width:var(--tinta);height:var(--tinta);display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,0.25);border-radius:50%;background:rgba(5,6,15,0.55);cursor:pointer;color:var(--text);
+}
+.buton-rotund svg{width:20px;height:20px}
+.buton-rotund:hover{border-color:var(--neon-cyan)}
+.ecran{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-2);
+  text-align:center;padding:var(--space-3);z-index:2;
+  background:radial-gradient(ellipse at center,rgba(5,6,15,0.35) 0%,rgba(5,6,15,0.78) 100%);
+  overflow-y:auto;justify-content:safe center;
+}
+.ecran-titlu{
+  font-family:var(--font-display);font-size:clamp(2.6rem,11vw,4.2rem);font-weight:700;letter-spacing:0.2em;
+  text-transform:uppercase;color:#fff;text-shadow:var(--chromatic),var(--text-glow-cyan);padding-left:0.2em;
+}
+.ecran-nota{font-size:0.88rem;color:rgba(255,255,255,0.85);max-width:340px;line-height:1.45}
+.btn{
+  min-height:var(--tinta);padding:var(--space-2) var(--space-4);border:var(--bordura) solid var(--neon-cyan);
+  background:transparent;color:var(--text);font-family:var(--font-mono);font-size:0.78rem;font-weight:700;
+  letter-spacing:var(--tracking-display);text-transform:uppercase;border-radius:var(--radius-btn);cursor:pointer;
+  transition:all var(--speed-hover) var(--ease-arcade);
+}
+.btn:hover{transform:scale(1.04);border-color:var(--amber);color:var(--amber)}
+.btn.primar{background:var(--neon-cyan);color:var(--bg-deep);box-shadow:var(--glow-cyan)}
+.btn.primar:hover{background:var(--amber);color:var(--bg-deep)}
+.btn.mic{min-height:36px;padding:var(--space-1) var(--space-3);font-size:0.68rem}
+.palete{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:var(--space-1)}
+.paleta{
+  width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);cursor:pointer;position:relative;padding:0;
+}
+.paleta[aria-pressed="true"]{border-color:var(--amber);box-shadow:var(--glow-amber)}
+.paleta:disabled{opacity:0.35;cursor:not-allowed}
+.paleta:disabled::after{content:"";position:absolute;inset:12px;border:2px solid #fff;border-radius:3px;border-top-width:5px}
+.numaratoare{font-family:var(--font-display);font-size:4.5rem;color:#fff;text-shadow:var(--text-glow-cyan)}
+
+.panou{
+  width:min(380px,100%);padding:var(--space-4) var(--space-3);
+  background:var(--bg-panel);border:var(--border-neon-strong);border-radius:var(--radius-panel);box-shadow:var(--glow-cyan);
+}
+.panou-titlu{font-family:var(--font-display);font-size:1.35rem;letter-spacing:var(--tracking-display);text-transform:uppercase}
+.panou-scor{margin:var(--space-3) 0 var(--space-1);font-family:var(--font-mono);font-size:2.4rem;font-weight:700;color:var(--neon-cyan);text-shadow:var(--text-glow-cyan);font-variant-numeric:tabular-nums;line-height:1}
+.panou-eticheta{font-family:var(--font-mono);font-size:0.68rem;letter-spacing:var(--tracking-label);color:var(--text-dim)}
+.panou-stat{display:flex;justify-content:center;gap:var(--space-4);margin:var(--space-3) 0;font-family:var(--font-mono)}
+.panou-stat div{display:grid;gap:2px}
+.panou-stat b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.panou-stat span{font-size:0.6rem;letter-spacing:var(--tracking-label);color:var(--text-dim)}
+.panou-record{min-height:1.3em;margin-bottom:var(--space-2);font-family:var(--font-mono);font-size:0.8rem;color:var(--text-dim)}
+.panou-record.nou{color:var(--amber);text-shadow:var(--glow-amber)}
+.panou-insigne{min-height:1em;margin-bottom:var(--space-2);font-size:0.8rem;color:var(--live)}
+.panou-sincron{margin-bottom:var(--space-3);font-size:0.8rem;color:var(--text-dim)}
+.panou .palete{margin:0 0 var(--space-3)}
+.panou .paleta{width:32px;height:32px}
+.panou .paleta:disabled::after{inset:9px}
+.panou-btn{display:flex;gap:var(--space-2);justify-content:center;flex-wrap:wrap}
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+@media (max-width:600px) {
+  .console{padding:var(--space-3) var(--space-2) var(--space-5)}
+  .game-title{font-size:1.5rem}
+  .panou-scor{font-size:2rem}
+}
+@media (max-width:360px) {
+  .panou{padding:var(--space-3) var(--space-2)}
+  .panou-titlu{font-size:1.1rem}
+  .panou-scor{margin-top:var(--space-2);font-size:1.7rem}
+  .panou-stat{margin:var(--space-2) 0;gap:var(--space-3)}
+}
+@media (max-width:420px) {
+  .console-header{padding:var(--space-3)}
+  .player-status{gap:var(--space-3)}
+}
+</style>
+<script defer src="/consimtamant.js"></script></head>
+<body>
+<div class="console">
+<header class="console-header">
+  <a href="/" class="logo-glow">GAMES<span>.ro</span></a>
+  <div class="player-status">
+    <div class="clock">
+      <div class="clock-time" id="clock-time">--:--</div>
+      <div class="clock-date" id="clock-date">--/--/----</div>
+    </div>
+    <div class="status-item">
+      <span class="status-label">STREAK</span>
+      <span class="status-value" id="streak">0</span>
+    </div>
+  </div>
+</header>
+
+<main class="joc" id="joc">
+  <h1 class="game-title">Hora</h1>
+  <p class="game-instructions">Bate pasul când rozeta ajunge la poartă. Adu oameni în horă și instrumente în taraf.</p>
+
+  <div class="bord">
+    <div class="bord-item"><span class="bord-label">AZI</span><span class="bord-val" id="best-azi">0</span></div>
+    <div class="bord-item"><span class="bord-label">CERC</span><span class="bord-val" id="best-cerc">0</span></div>
+    <div class="bord-item"><span class="bord-label">RECORD</span><span class="bord-val" id="record">0</span></div>
+  </div>
+
+  <details class="reguli" id="reguli">
+    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>Cum se joacă</summary>
+    <p class="reguli-text">Bate pasul când rozeta ajunge la poartă (atinge oriunde pe scenă, sau Space). Pașii buni aduc oameni în horă și instrumente în taraf. Rozeta dublă cere două atingeri rapide, cea cu coadă se ține apăsat până trece coada, iar cea aurie aduce puncte duble. Dacă ratezi, cineva iese din horă. Hora se termină când rămâi singur. Hora zilei e aceeași pentru toată lumea.</p>
+    <div class="sincron" aria-label="Sincronizare">
+      <span>Sincronizare</span>
+      <button class="btn mic" id="sinc-devreme" type="button">Lovesc prea devreme</button>
+      <b id="sinc-val">0 ms</b>
+      <button class="btn mic" id="sinc-tarziu" type="button">Lovesc prea târziu</button>
+    </div>
+  </details>
+
+  <div class="scena" id="scena">
+    <canvas id="c" role="img" aria-label="O horă de sat văzută de sus, noaptea, în jurul focului; rozetele vin pe marginea cercului spre poarta de jos"></canvas>
+    <div class="butoane">
+      <button class="buton-rotund" id="pauza-btn" type="button" aria-label="Pauză" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="buton-rotund" id="sunet" type="button" aria-label="Sunet pornit" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path id="sunet-unde" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/><path id="sunet-mut" d="M16.5 9.5l5 5M21.5 9.5l-5 5" hidden/></svg>
+      </button>
+    </div>
+
+    <div class="ecran" id="ecran-start">
+      <p class="ecran-titlu">Hora</p>
+      <p class="ecran-nota">Atinge pe ritm. Pornește cu sunetul deschis: muzica e jumătate din joc.</p>
+      <div class="palete" id="palete" role="group" aria-label="Culorile costumelor"></div>
+      <button class="btn primar" id="intra" type="button">Intră în horă</button>
+    </div>
+
+    <div class="ecran" id="ecran-pauza" hidden>
+      <p class="ecran-titlu" id="pauza-titlu">Pauză</p>
+      <button class="btn primar" id="continua" type="button">Continuă</button>
+    </div>
+
+    <div class="ecran" id="ecran-numar" hidden><p class="numaratoare" id="numar">3</p></div>
+
+    <div class="ecran" id="ecran-final" hidden>
+      <section class="panou" aria-labelledby="final-titlu">
+        <h2 class="panou-titlu" id="final-titlu">Ai rămas singur — gata hora</h2>
+        <p class="panou-scor" id="final-scor">0</p>
+        <p class="panou-eticheta">PUNCTE</p>
+        <div class="panou-stat">
+          <div><b id="final-cerc">0</b><span>CEL MAI MARE CERC</span></div>
+          <div><b id="final-fraze">0</b><span>FRAZE</span></div>
+          <div><b id="final-perfecte">0</b><span>PERFECTE</span></div>
+        </div>
+        <p class="panou-record" id="final-record"></p>
+        <p class="panou-insigne" id="final-insigne"></p>
+        <div class="palete" id="palete-final" role="group" aria-label="Culorile costumelor pentru hora următoare"></div>
+        <p class="panou-sincron" id="final-sincron" hidden><span id="final-sincron-text"></span> <button class="btn mic" id="aplica-sincron" type="button">Ajustează</button></p>
+        <div class="panou-btn">
+          <button class="btn primar" id="din-nou" type="button">Mai joacă o horă</button>
+          <button class="btn" id="share" type="button">Trimite rezultatul</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="sr" id="anunt" aria-live="polite"></p>
+</main>
+</div>
+
+<script type="module">
+// ==== Hora — pagina (v1, 10.12.2026) ====
+// Partitura, arbitrajul și starea horei stau în ./hora.js (testate în Node); aici: ceasul audio,
+// tarabul sintetizat, desenul, inputul. Totul e procedural: zero imagini, zero fonturi, zero fișiere audio.
+import { GamesRO } from "/shell.js";
+import * as H from "./hora.js?v=2";
+
+const SLUG = "hora";
+let ZI = GamesRO.seedAzi();        // ziua horei jucate; se reîmprospătează la fiecare horă nouă
+const REDUS = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+/* ─── Stocare ─── */
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* fără stocare */ } },
+};
+const citesteJSON = (k) => { try { return JSON.parse(ls.get(k)) || null; } catch { return null; } };
+const citesteRezultat = (k) => { const v = citesteJSON(k); return v && typeof v === "object" && Number.isFinite(v.scor) ? v : null; };
+const CHEIE_RECORD = `gro:${SLUG}:record`;
+let bestAzi = citesteRezultat(`gro:${SLUG}:${ZI}`);
+let record = citesteRezultat(CHEIE_RECORD);
+let decalaj = Math.max(-150, Math.min(150, parseInt(ls.get(`gro:${SLUG}:decalaj`), 10) || 0));
+let insigne = (() => { const v = citesteJSON(`gro:${SLUG}:insigne`); return Array.isArray(v) ? v : []; })();
+let paletaId = ls.get(`gro:${SLUG}:paleta`) || "rosu";
+
+/* ─── Paletele costumelor ─── */
+const PAL = {
+  rosu: { ie: "#c8102e", ie2: "#111111", basma: "#c8102e", fota: "#1a1214", dunga: "#c8102e", scoarta: ["#a3271f", "#c79a3a"], lampa: [255, 179, 0] },
+  albastru: { ie: "#1f4fa3", ie2: "#0e1a33", basma: "#f3ead8", fota: "#14203a", dunga: "#1f4fa3", scoarta: ["#1f4fa3", "#e8dcc4"], lampa: [255, 190, 90] },
+  ocru: { ie: "#d89a2b", ie2: "#2f7d3a", basma: "#d89a2b", fota: "#1c2416", dunga: "#2f7d3a", scoarta: ["#d89a2b", "#2f7d3a"], lampa: [255, 200, 90] },
+  visiniu: { ie: "#6d1a36", ie2: "#ffb300", basma: "#6d1a36", fota: "#1e0f16", dunga: "#ffb300", scoarta: ["#6d1a36", "#ffb300"], lampa: [255, 179, 0] },
+  plina: { ie: "#c8102e", ie2: "#1f4fa3", basma: "#ffb300", fota: "#18121a", dunga: "#2f7d3a", scoarta: ["#c8102e", "#00e5ff"], lampa: [120, 230, 255] },
+};
+const MOTIVE = [
+  ["00100", "01010", "10001", "01010", "00100"],
+  ["00100", "00100", "11111", "00100", "00100"],
+  ["10101", "01110", "11111", "01110", "10101"],
+  ["00100", "10101", "01110", "10101", "00100"],
+];
+
+/* ─── Geometria lumii ─── */
+const LUME_L = 600, LUME_H = 900, CX = 300, CY = 470, R_DANS = 200, R_RIM = H.R_RIM, Y_HUD = 96;
+const scena = $("scena"), cv = $("c"), cx = cv.getContext("2d");
+let cssW = 480, cssH = 720, k = 0.8, dpr = 1;
+function redimensioneaza() {
+  // scena (2:3) trebuie să încapă pe înălțimea ecranului, ca poarta și zona de atingere să fie vizibile
+  const vh = window.innerHeight || 900;
+  scena.style.maxWidth = Math.max(260, Math.min(480, Math.floor((vh - 16) / 1.5) + 2)) + "px";
+  const lat = scena.clientWidth || 0;
+  const latNou = Math.round(lat > 60 ? lat : 420), dprNou = Math.min(2, window.devicePixelRatio || 1);
+  if (FUNDAL && latNou === cssW && dprNou === dpr) return;   // nimic de refăcut (ex. bara de adresă pe telefon)
+  cssW = latNou;
+  k = cssW / LUME_L;
+  cssH = Math.round(LUME_H * k);
+  dpr = dprNou;
+  cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+  cv.style.height = cssH + "px";
+  construiesteCache();
+}
+
+/* ─── Sprite-uri și straturi pre-desenate ─── */
+function panza(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+function spriteLumina(r, g, b, s = 128) {
+  const c = panza(s, s), x = c.getContext("2d"), gr = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(0.3, `rgba(${r},${g},${b},0.35)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, s, s); return c;
+}
+const LUMINA_FOC = spriteLumina(255, 150, 40);
+const LUMINA_CYAN = spriteLumina(0, 229, 255);
+const LUMINA_AUR = spriteLumina(255, 200, 70);
+const LUMINA_ROZ = spriteLumina(255, 46, 136);
+let LUMINA_LAMPA = spriteLumina(255, 179, 0);
+
+let FUNDAL = null, PAMANT = null, MARGINE = null, POARTA_IMG = null, DANSATORI = [], ROZETE = {}, OPINCA = null;
+function construiesteCache() {
+  const P = PAL[paletaId] || PAL.rosu;
+  const s = k * dpr;
+  LUMINA_LAMPA = spriteLumina(...P.lampa);
+  // fundalul: cer, stele, satul cu biserica de lemn, gardul
+  FUNDAL = panza(LUME_L * s, LUME_H * s);
+  let g = FUNDAL.getContext("2d"); g.scale(s, s);
+  const gc = g.createLinearGradient(0, 0, 0, LUME_H);
+  gc.addColorStop(0, "#05060f"); gc.addColorStop(0.35, "#0b0d1f"); gc.addColorStop(1, "#07080f");
+  g.fillStyle = gc; g.fillRect(0, 0, LUME_L, LUME_H);
+  const rnd = H.mulberry32(ZI ^ 0x51a7);
+  for (let i = 0; i < 80; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + rnd() * 0.6})`; const r = 0.5 + rnd() * 1.2; g.fillRect(rnd() * LUME_L, Y_HUD + rnd() * 140, r, r); }
+  g.fillStyle = "#141833"; g.fillRect(0, 196, LUME_L, 40);
+  g.fillStyle = "#0b0d1f";
+  for (let x = -10; x < LUME_L + 20; ) {
+    const w = 34 + rnd() * 30, h = 18 + rnd() * 16, yb = 232;
+    g.fillRect(x, yb - h, w, h);
+    g.beginPath(); g.moveTo(x - 4, yb - h + 1); g.lineTo(x + w / 2, yb - h - w * 0.55); g.lineTo(x + w + 4, yb - h + 1); g.closePath(); g.fill();
+    if (rnd() < 0.6) { g.fillStyle = "rgba(255,179,0,0.25)"; g.fillRect(x + w * 0.3, yb - h * 0.6, 4, 4); g.fillStyle = "#0b0d1f"; }
+    if (rnd() < 0.4) g.fillRect(x + w * 0.7, yb - h - w * 0.4, 4, 10);
+    x += w + 6 + rnd() * 14;
+  }
+  // biserica de lemn: corp, acoperiș abrupt, turnul înalt cu coif ascuțit
+  g.fillStyle = "#0b0d1f";
+  g.fillRect(400, 200, 60, 32);
+  g.beginPath(); g.moveTo(394, 202); g.lineTo(430, 172); g.lineTo(466, 202); g.closePath(); g.fill();
+  g.fillRect(424, 150, 14, 30);
+  g.beginPath(); g.moveTo(420, 152); g.lineTo(431, 104); g.lineTo(442, 152); g.closePath(); g.fill();
+  g.fillRect(430, 96, 2, 10); g.fillRect(427, 99, 8, 2);
+  g.fillStyle = "rgba(255,179,0,0.3)"; g.fillRect(426, 160, 3, 6);
+  g.fillStyle = "#0e1124"; for (let x = 0; x < LUME_L; x += 18) g.fillRect(x, 232, 3, 12);
+  g.fillRect(0, 236, LUME_L, 2);
+  // pământul horei (se rotește încet)
+  const RP = 268;
+  PAMANT = panza(RP * 2 * s, RP * 2 * s);
+  g = PAMANT.getContext("2d"); g.scale(s, s); g.translate(RP, RP);
+  const gp = g.createRadialGradient(0, 0, 20, 0, 0, RP);
+  gp.addColorStop(0, "#2a1a12"); gp.addColorStop(0.8, "#1a110c"); gp.addColorStop(1, "rgba(18,10,8,0)");
+  g.fillStyle = gp; g.beginPath(); g.arc(0, 0, RP, 0, 6.283); g.fill();
+  g.strokeStyle = "#3a281c"; g.lineWidth = 34; g.beginPath(); g.arc(0, 0, R_DANS, 0, 6.283); g.stroke();
+  for (let i = 0; i < 260; i++) {
+    const u = rnd() * 6.283, r = 40 + rnd() * 210;
+    g.fillStyle = rnd() < 0.5 ? "rgba(90,70,50,0.35)" : "rgba(60,90,40,0.3)";
+    g.fillRect(Math.cos(u) * r, Math.sin(u) * r, 2 + rnd() * 2, 1.5);
+  }
+  // marginea: banda de scoarță cu zigzag (se rotește odată cu rozetele)
+  const RM = R_RIM + 16;
+  MARGINE = panza(RM * 2 * s, RM * 2 * s);
+  g = MARGINE.getContext("2d"); g.scale(s, s); g.translate(RM, RM);
+  g.strokeStyle = "rgba(20,10,8,0.9)"; g.lineWidth = 26; g.beginPath(); g.arc(0, 0, R_RIM, 0, 6.283); g.stroke();
+  for (let i = 0; i < 48; i++) {
+    const a0 = (i / 48) * 6.283, a1 = ((i + 0.5) / 48) * 6.283, a2 = ((i + 1) / 48) * 6.283;
+    g.fillStyle = i % 2 ? P.scoarta[0] : P.scoarta[1]; g.globalAlpha = 0.4;
+    g.beginPath();
+    g.moveTo(Math.cos(a0) * (R_RIM - 10), Math.sin(a0) * (R_RIM - 10));
+    g.lineTo(Math.cos(a1) * (R_RIM + 10), Math.sin(a1) * (R_RIM + 10));
+    g.lineTo(Math.cos(a2) * (R_RIM - 10), Math.sin(a2) * (R_RIM - 10));
+    g.closePath(); g.fill();
+  }
+  g.globalAlpha = 1;
+  g.strokeStyle = "rgba(240,226,196,0.55)"; g.lineWidth = 1.5;
+  for (const r of [R_RIM - 12, R_RIM + 12]) { g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke(); }
+  // poarta: doi stâlpi de lemn și o arcadă cu crestături
+  POARTA_IMG = [0, 1, 2].map((st) => {
+    const c = panza(90 * s, 80 * s), x = c.getContext("2d"); x.scale(s, s); x.translate(45, 66);
+    if (st === 1) { x.globalCompositeOperation = "lighter"; x.drawImage(LUMINA_ROZ, -45, -66, 90, 90); x.globalCompositeOperation = "source-over"; }
+    x.globalAlpha = st === 2 ? 0.45 : 1;
+    x.fillStyle = "#6b4a2a";
+    x.fillRect(-38, -46, 9, 52); x.fillRect(29, -46, 9, 52);
+    x.beginPath(); x.moveTo(-42, -42); x.quadraticCurveTo(0, -70, 42, -42); x.lineTo(42, -34); x.quadraticCurveTo(0, -60, -42, -34); x.closePath(); x.fill();
+    x.fillStyle = "#3a2412";
+    for (let i = -3; i <= 3; i++) { const xx = i * 9, yy = -50 + Math.abs(i) * 2.2; x.beginPath(); x.moveTo(xx - 3, yy + 3); x.lineTo(xx, yy - 2); x.lineTo(xx + 3, yy + 3); x.closePath(); x.fill(); }
+    x.strokeStyle = st === 1 ? "#ff2e88" : "rgba(255,46,136,0.6)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(-30, 4); x.lineTo(30, 4); x.stroke();
+    return c;
+  });
+  // dansatorii: patru variante (bărbat cu clop, bărbat, femeie cu basma roșie, femeie cu basma albă), văzuți de sus
+  DANSATORI = [0, 1, 2, 3].map((v) => {
+    const S = 56, c = panza(S * s * 1.5, S * s * 1.5), x = c.getContext("2d"); x.scale(s * 1.5, s * 1.5); x.translate(S / 2, S / 2);
+    const femeie = v >= 2;
+    // fusta / pieptarul (spre exterior = jos în sprite)
+    x.fillStyle = femeie ? P.fota : "#5a3a22";
+    x.beginPath(); x.ellipse(0, 6, femeie ? 15 : 12, femeie ? 11 : 8, 0, 0, 6.283); x.fill();
+    if (femeie) { x.strokeStyle = P.dunga; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 6, 12, 8, 0, 0.3, 2.8); x.stroke(); }
+    else { x.strokeStyle = "#f3ead8"; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, 6, 11, 7, 0, 0, 6.283); x.stroke(); }
+    // umerii: cămașa de in (ia) cu motive pe fiecare umăr
+    x.fillStyle = "#f3ead8";
+    x.beginPath(); x.ellipse(0, -2, 18, 8, 0, 0, 6.283); x.fill();
+    const motiv = MOTIVE[v % MOTIVE.length], cel = 2.2;
+    for (const sx of [-11, 11]) {
+      for (let r = 0; r < 5; r++) for (let q = 0; q < 5; q++) {
+        if (motiv[r][q] !== "1") continue;
+        x.fillStyle = (r + q) % 2 ? P.ie : P.ie2;
+        x.fillRect(sx + (q - 2.5) * cel, -2 + (r - 2.5) * cel, cel, cel);
+      }
+    }
+    // capul
+    if (v === 0) { x.fillStyle = "#111"; x.beginPath(); x.arc(0, -3, 8.5, 0, 6.283); x.fill(); x.strokeStyle = "#c8102e"; x.lineWidth = 2; x.beginPath(); x.arc(0, -3, 6, 0, 6.283); x.stroke(); }
+    else if (v === 1) { x.fillStyle = "#2a1a10"; x.beginPath(); x.arc(0, -3, 7, 0, 6.283); x.fill(); }
+    else { x.fillStyle = v === 2 ? P.basma : "#f3ead8"; x.beginPath(); x.arc(0, -3, 7.5, 0, 6.283); x.fill(); x.fillStyle = "rgba(0,0,0,0.25)"; x.beginPath(); x.moveTo(0, -3); x.lineTo(-4, 4); x.lineTo(4, 4); x.closePath(); x.fill(); }
+    return c;
+  });
+  // rozetele (marcajele)
+  const rozeta = (cul, raze) => {
+    const R = 18, c = panza(R * 2 * s, R * 2 * s), x = c.getContext("2d"); x.scale(s, s); x.translate(R, R);
+    x.fillStyle = "rgba(10,8,12,0.85)"; x.beginPath(); x.arc(0, 0, 16, 0, 6.283); x.fill();
+    if (raze) { x.strokeStyle = cul; x.lineWidth = 2; for (let i = 0; i < 12; i++) { const u = (i / 12) * 6.283; x.beginPath(); x.moveTo(Math.cos(u) * 13, Math.sin(u) * 13); x.lineTo(Math.cos(u) * 17, Math.sin(u) * 17); x.stroke(); } }
+    x.strokeStyle = cul; x.lineWidth = 2;
+    x.beginPath(); x.arc(0, 0, 12, 0, 6.283); x.stroke();
+    for (let i = 0; i < 6; i++) { const u = (i / 6) * 6.283; x.beginPath(); x.arc(Math.cos(u) * 6, Math.sin(u) * 6, 6, u + Math.PI * 2 / 3, u - Math.PI * 2 / 3 + Math.PI * 2); x.stroke(); }
+    x.fillStyle = cul; x.beginPath(); x.arc(0, 0, 2.2, 0, 6.283); x.fill();
+    return c;
+  };
+  ROZETE = { pas: rozeta("#f2f4ff", false), dublu: rozeta("#00e5ff", false), tinut: rozeta("#39ff88", false), aur: rozeta("#ffb300", true) };
+  // opinca (văzută de sus)
+  OPINCA = panza(80 * s, 40 * s);
+  g = OPINCA.getContext("2d"); g.scale(s, s); g.translate(40, 20);
+  g.fillStyle = "#8a5a34"; g.beginPath(); g.ellipse(0, 0, 32, 13, 0, 0, 6.283); g.fill();
+  g.strokeStyle = "#f3ead8"; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, 30, 11, 0, 0, 6.283); g.stroke();
+  g.strokeStyle = "#3a2412"; g.lineWidth = 1.5;
+  for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 7 - 4, -9); g.lineTo(i * 7 + 4, 9); g.moveTo(i * 7 + 4, -9); g.lineTo(i * 7 - 4, 9); g.stroke(); }
+}
+
+/* ─── Taraful: sunet sintetizat ─── */
+const Sunet = {
+  ac: null, master: null, bus: {}, alb: null, pornit: ls.get(`gro:${SLUG}:sunet`) !== "0", ks: new Map(),
+  init() {
+    if (this.ac) { if (this.ac.state === "suspended" && !pauza) this.ac.resume(); return this.ac; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    // iPhone: „playback” = se aude și cu butonul de silențios activ (unde există API-ul)
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* API absent */ }
+    try { this.ac = new AC({ latencyHint: "interactive" }); } catch { try { this.ac = new AC(); } catch { return null; } }
+    const ac = this.ac;
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    this.master = ac.createGain(); this.master.gain.value = this.pornit ? 0.8 : 0;
+    this.master.connect(comp); comp.connect(ac.destination);
+    for (const [n, v] of [["doba", 0.9], ["cobza", 0.55], ["tambal", 0.32], ["fluier", 0.3], ["contra", 0.4], ["palme", 0.4], ["pas", 0.7], ["fx", 0.6]]) {
+      const g = ac.createGain(); g.gain.value = n === "doba" || n === "pas" || n === "fx" ? v : 0; g.connect(this.master); this.bus[n] = { g, v };
+    }
+    const n = ac.sampleRate;
+    this.alb = ac.createBuffer(1, n, n);
+    const d = this.alb.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return ac;
+  },
+  /** Pornește / oprește un instrument la granița unei bătăi (fade de o bătaie). */
+  instrument(nume, on, cand) {
+    const b = this.bus[nume];
+    if (!b || !this.ac) return;
+    const t = Math.max(this.ac.currentTime, cand || 0);
+    b.g.gain.cancelScheduledValues(t);
+    b.g.gain.setTargetAtTime(on ? b.v : 0, t, 0.12);
+  },
+  zgomot(bus, t, dur, tip, f, q, vol) {
+    const ac = this.ac, s = ac.createBufferSource(); s.buffer = this.alb;
+    const fl = ac.createBiquadFilter(); fl.type = tip; fl.frequency.value = f; fl.Q.value = q;
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(this.bus[bus].g); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  },
+  doba(t, accent) {
+    const ac = this.ac, o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(accent ? 130 : 115, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+    g.gain.setValueAtTime(accent ? 0.9 : 0.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    o.connect(g); g.connect(this.bus.doba.g); o.start(t); o.stop(t + 0.3);
+    this.zgomot("doba", t, 0.03, "bandpass", 2000, 1, accent ? 0.35 : 0.22);
+  },
+  toc(t) { this.zgomot("doba", t, 0.05, "bandpass", 1200, 2, 0.25); },
+  palme(t, bus = "palme") { for (let i = 0; i < 3; i++) this.zgomot(bus, t + i * 0.01, 0.06, "bandpass", 1500, 1.2, 0.35); },
+  /** Coardă ciupită (Karplus-Strong), pre-calculată o dată pe înălțime. */
+  bufferKS(midi, stralucit) {
+    const cheie = midi * 2 + (stralucit ? 1 : 0);
+    if (this.ks.has(cheie)) return this.ks.get(cheie);
+    const ac = this.ac, sr = ac.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+    const N = Math.max(2, Math.round(sr / f)), len = Math.floor(sr * (stralucit ? 1.1 : 1.4));
+    const buf = ac.createBuffer(1, len, sr), y = buf.getChannelData(0);
+    let prev = 0;
+    for (let i = 0; i < N; i++) { const w = Math.random() * 2 - 1; y[i] = stralucit ? w : (prev = prev * 0.5 + w * 0.5); }
+    const dec = stralucit ? 0.994 : 0.996;
+    for (let i = N; i < len; i++) y[i] = dec * 0.5 * (y[i - N] + y[i - N - 1 < 0 ? 0 : i - N - 1]);
+    this.ks.set(cheie, buf);
+    return buf;
+  },
+  ciupit(bus, t, midi, vol, stralucit = false, detune = 0) {
+    const ac = this.ac, s = ac.createBufferSource(); s.buffer = this.bufferKS(midi, stralucit);
+    if (detune) s.detune.value = detune;
+    const g = ac.createGain(); g.gain.value = vol;
+    s.connect(g); g.connect(this.bus[bus].g); s.start(t); s.stop(t + 1.5);
+  },
+  fluier(t, midi, dur) {
+    const ac = this.ac, f = 440 * Math.pow(2, (midi - 69) / 12);
+    const o = ac.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(f * Math.pow(2, -30 / 1200), t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+    const o2 = ac.createOscillator(); o2.type = "sine"; o2.frequency.value = f * 2;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 5.5;
+    const lg = ac.createGain(); lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.007, t + 0.15 + 0.01);
+    lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    const g = ac.createGain(), g2 = ac.createGain(); g2.gain.value = 0.25;
+    const fin = t + Math.max(0.12, dur * 0.95);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.04); g.gain.setValueAtTime(0.5, fin - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, fin);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.bus.fluier.g);
+    this.zgomot("fluier", t, Math.min(0.2, dur), "bandpass", f * 2, 1.5, 0.08);
+    for (const x of [o, o2, lfo]) { x.start(t); x.stop(fin + 0.02); }
+  },
+  pasJucator(perfect) {
+    if (!this.ac) return;
+    const t = this.ac.currentTime, o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.1);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    o.connect(g); g.connect(this.bus.pas.g); o.start(t); o.stop(t + 0.17);
+    if (perfect) this.zgomot("pas", t, 0.025, "highpass", 4000, 1, 0.25);
+  },
+  ratare() {
+    if (!this.ac) return;
+    this.zgomot("fx", this.ac.currentTime, 0.18, "lowpass", 200, 1, 0.7);
+  },
+  comuta() {
+    this.pornit = !this.pornit;
+    ls.set(`gro:${SLUG}:sunet`, this.pornit ? "1" : "0");
+    if (this.master && !pauza) this.master.gain.setTargetAtTime(this.pornit ? 0.8 : 0, this.ac.currentTime, 0.03);   // în pauză, volumul se reface la reluare
+    afiseazaSunet();
+  },
+};
+function afiseazaSunet() {
+  const b = $("sunet");
+  b.setAttribute("aria-pressed", String(Sunet.pornit));
+  b.setAttribute("aria-label", Sunet.pornit ? "Sunet pornit" : "Sunet oprit");
+  $("sunet-unde").toggleAttribute("hidden", !Sunet.pornit);
+  $("sunet-mut").toggleAttribute("hidden", Sunet.pornit);
+}
+
+/* ─── Ceasul cântecului ─── */
+// Cântecul are t = 0 la pornire. Notele se programează pe ceasul AudioContext (exact), iar ce vezi și
+// cum se judecă atingerea folosesc „ce se aude acum”: ceasul audio minus latența de ieșire, netezit,
+// plus decalajul ales de jucător. Fără Web Audio, un ceas de performance.now().
+const Ceas = {
+  t0: 0, off: null, perf0: 0, pauzaPerf: 0, inghetat: null,
+  latenta() { const ac = Sunet.ac; return ac ? (ac.outputLatency || ac.baseLatency || 0) : 0; },
+  porneste() {
+    const ac = Sunet.ac;
+    if (ac) { this.t0 = ac.currentTime + 0.15; this.off = ac.currentTime - performance.now() / 1000; }
+    else { this.perf0 = performance.now() + 150; this.pauzaPerf = 0; }
+    this.inghetat = null;
+  },
+  /** Actualizează decalajul dintre ceasul audio și performance.now() (netezit). */
+  esantion() {
+    const ac = Sunet.ac;
+    if (!ac || this.inghetat !== null || ac.state !== "running") return;
+    const o = ac.currentTime - performance.now() / 1000;
+    this.off = this.off === null || Math.abs(o - this.off) > 0.08 ? o : this.off * 0.94 + o * 0.06;
+  },
+  /** Timpul audibil al cântecului la un moment performance.now() (ms). */
+  la(pms) {
+    if (this.inghetat !== null) return this.inghetat;
+    if (Sunet.ac) return pms / 1000 + this.off - this.latenta() - this.t0;
+    return (pms - this.perf0 - this.pauzaPerf) / 1000;
+  },
+  acum() { return this.la(performance.now()); },
+  /** Timpul cântecului pe ceasul audio (pentru programare), fără latență. */
+  program() { return Sunet.ac ? Sunet.ac.currentTime - this.t0 : this.acum(); },
+  ingheata() { this.inghetat = this.acum(); if (!Sunet.ac) this.pauzaStart = performance.now(); },
+  dezgheata() {
+    if (!Sunet.ac && this.pauzaStart) { this.pauzaPerf += performance.now() - this.pauzaStart; this.pauzaStart = 0; }
+    if (Sunet.ac && this.inghetat !== null) {
+      // cântecul continuă exact de unde a înghețat, oricât a mers între timp ceasul audio
+      const ac = Sunet.ac;
+      this.off = ac.currentTime - performance.now() / 1000;
+      this.t0 = ac.currentTime - this.latenta() - this.inghetat;
+    }
+    this.inghetat = null;
+  },
+};
+
+/* ─── Planificatorul tarafului ─── */
+const TONICA = 62;                       // re
+let planificatPana = 0, evenimenteFraza = new Map(), instrPornite = new Set(["doba"]);
+function evenimente(f) {
+  if (evenimenteFraza.has(f.p)) return evenimenteFraza.get(f.p);
+  const optime = 30 / f.bpm, mod = H.MODURI[f.mod], ev = [];
+  const nota = (grad, oct) => TONICA + 12 * oct + H.semiton(mod, grad);
+  const accente = new Set();
+  if (f.grupare) { const m = f.grupare.reduce((a, b) => a + b, 0); let o = 0; for (let r = 0; r < 2; r++) for (const gr of f.grupare) { accente.add(o); o += gr; } accente.add(m); }
+  for (let o = 0; o < f.optimi; o++) {
+    const t = f.t0 + o * optime, q = Math.min(3, Math.floor((o * 4) / f.optimi)), ac = f.acorduri[q];
+    const peBataie = f.grupare ? accente.has(o) : o % 2 === 0;
+    if (peBataie) {
+      ev.push({ t, i: "doba", fn: () => Sunet.doba(t + Ceas.t0, f.grupare ? o === 0 || o === f.optimi / 2 : o % 8 === 0) });
+      ev.push({ t, i: "cobza", fn: () => Sunet.ciupit("cobza", t + Ceas.t0, nota(ac + ((o / 2) % 2 ? 4 : 0), -1), 0.8) });
+      ev.push({ t, i: "contra", fn: () => { for (const d of [0, 2, 4]) Sunet.ciupit("contra", t + Ceas.t0, nota(ac + d, 0), 0.35); } });
+    } else {
+      ev.push({ t, i: "cobza", fn: () => { for (const d of [0, 2, 4]) Sunet.ciupit("cobza", t + Ceas.t0, nota(ac + d, 0), 0.3); Sunet.toc(t + Ceas.t0); } });
+      ev.push({ t, i: "palme", fn: () => Sunet.palme(t + Ceas.t0) });
+    }
+    const arp = [0, 2, 4, 7, 4, 2][o % 6];
+    ev.push({ t, i: "tambal", fn: () => { Sunet.ciupit("tambal", t + Ceas.t0, nota(ac + arp, 1), 0.5, true, -6); Sunet.ciupit("tambal", t + Ceas.t0, nota(ac + arp, 1), 0.35, true, 7); } });
+  }
+  for (const m of f.melodie) {
+    const t = f.t0 + m.o * optime;
+    ev.push({ t, i: "fluier", fn: () => Sunet.fluier(t + Ceas.t0, nota(m.grad, 1), m.dur * optime) });
+  }
+  ev.sort((a, b) => a.t - b.t);
+  evenimenteFraza.set(f.p, ev);
+  if (evenimenteFraza.size > 12) evenimenteFraza.delete(evenimenteFraza.keys().next().value);
+  return ev;
+}
+function planifica() {
+  if (!Sunet.ac || stare !== "joc" || pauza) return;
+  const tinta = Ceas.program() + 0.15;
+  if (tinta <= planificatPana) return;
+  H.extindeHora(hora, tinta + 1);
+  // numărătoarea dobei înainte de prima notă
+  const f0 = hora.fraze[0], bataie0 = 60 / f0.bpm;
+  for (let b = 4; b >= 1; b--) { const t = H.LEAD_IN - b * bataie0; if (t > planificatPana && t <= tinta && t >= 0) Sunet.doba(t + Ceas.t0, b === 4); }
+  for (const f of hora.fraze) {
+    if (f.t0 + f.durata < planificatPana || f.t0 > tinta) continue;
+    for (const e of evenimente(f)) if (e.t > planificatPana && e.t <= tinta && instrPornite.has(e.i)) e.fn();
+  }
+  planificatPana = tinta;
+}
+
+/* ─── Starea jocului ─── */
+let stare = "start";                // start | joc | gata
+let pauza = false, numarPana = 0;
+let hora = H.construiesteHora(ZI), s = H.stareInitiala(), cursor = 0, frazaCur = 0;
+let note = hora.note;
+let judecate = [];                  // pentru fiecare notă: null | "perfect" | "bine" | "ratat"
+let ratataDubla = new Set(), tinut = null, ultimaAtingere = -9, erori = [], istoric = [], gataLa = 0;
+let dansatori = [];                 // {k, v, intra, iese}
+let particule = [], mesaje = [], flashPoarta = 0, scuturare = 0, pasPicior = 0, lampaPuls = 0, focInt = 1;
+const MAX_PART = REDUS ? 60 : 180;
+
+function resetJoc() {
+  hora = H.construiesteHora(ZI); H.extindeHora(hora, 10); note = hora.note;
+  s = H.stareInitiala(); cursor = 0; frazaCur = 0;
+  judecate = []; ratataDubla = new Set(); tinut = null; ultimaAtingere = -9; erori = []; istoric = [s.marime];
+  dansatori = Array.from({ length: s.marime }, (_, i) => ({ k: i, v: (i * 3 + 1) % 4, intra: -9, iese: null }));
+  particule = []; mesaje = [];
+  planificatPana = 0; evenimenteFraza = new Map();
+  instrPornite = new Set(H.instrumenteActive(s.marime));
+  for (const [n] of H.PRAG_INSTRUMENTE) Sunet.instrument(n, instrPornite.has(n), 0);
+}
+
+function aplicaEfecte(st, tAcum) {
+  for (const e of st.efecte) {
+    if (typeof e === "object" && e.instrument) {
+      if (e.on) instrPornite.add(e.instrument); else instrPornite.delete(e.instrument);
+      Sunet.instrument(e.instrument, e.on, Sunet.ac ? Sunet.ac.currentTime : 0);
+      continue;
+    }
+    if (e === "intra") {
+      const kk = st.marime - 1;
+      dansatori.push({ k: kk, v: (kk * 3 + 1) % 4, intra: tAcum, iese: null });
+      mesaj(H.TEXTE.aIntrat, "#39ff88");
+      anunta(`${H.TEXTE.aIntrat} ${H.plural(st.marime, "dansator", "dansatori")}.`);
+    } else if (e === "iese") {
+      const d = [...dansatori].reverse().find((x) => x.iese === null && x.k > 0);
+      if (d) d.iese = tAcum;
+      mesaj(H.TEXTE.aIesit, "#ff6a6a");
+    } else if (e === "inchisa") { mesaj(H.TEXTE.inchisa, "#ffb300"); lampaPuls = 1.5; }
+    else if (e === "plina") { mesaj(H.TEXTE.plina, "#ffb300"); lampaPuls = 1.5; }
+    else if (e === "hop") { mesaj(H.TEXTE.hop, "#ffb300", 1.4); if (Sunet.ac) Sunet.palme(Sunet.ac.currentTime, "fx"); }
+    else if (e === "scapat") mesaj(H.TEXTE.scapat, "#ff6a6a");
+    else if (e === "gata") { stare = "gata"; gataLa = performance.now(); anunta(H.TEXTE.gata); }
+  }
+  istoric.push(st.marime);
+}
+
+/** O atingere la timpul de cântec t (deja corectat cu latența și decalajul). */
+function atinge(t) {
+  if (stare !== "joc" || pauza) return;
+  if (t - ultimaAtingere < H.DEBOUNCE) return;
+  proceseazaExpirate(t);
+  const j = H.judeca(note, cursor, t);
+  pasPicior++;
+  if (j.i < 0) {
+    const vechi = s; s = H.pasHora(s, { tip: "gol" });
+    if (vechi.seria || vechi.combo) mesaj(H.TEXTE.gol, "#9aa3c0", 0.7);
+    Sunet.pasJucator(false);
+    return;
+  }
+  ultimaAtingere = t;
+  const n = note[j.i];
+  judecate[j.i] = j.calitate;
+  erori.push(Math.round(j.dt * 1000));
+  cursor = j.i + 1;
+  s = H.pasHora(s, { tip: "lovit", calitate: j.calitate, notaTip: n.tip });
+  aplicaEfecte(s, performance.now());
+  if (n.tip === "tinut") tinut = n;
+  Sunet.pasJucator(j.calitate === "perfect");
+  mesaj(j.calitate === "perfect" ? H.TEXTE.perfect : H.TEXTE.bine, j.calitate === "perfect" ? "#00e5ff" : "#ffb300", 0.6);
+  scantei(j.calitate === "perfect");
+  if (j.calitate === "perfect" && !REDUS) scuturare = 1;
+  flashPoarta = 1;
+  actualizeazaHud();
+}
+function elibereaza(t) {
+  if (!tinut || stare !== "joc") return;
+  const rez = H.eliberare(tinut, t);
+  s = H.pasHora(s, { tip: "coada", ok: rez === "coada" });
+  aplicaEfecte(s, performance.now());
+  if (rez === "coada") mesaj("+", "#39ff88", 0.5);
+  tinut = null;
+}
+function proceseazaExpirate(t) {
+  for (const i of H.expirate(note, cursor, t)) {
+    const n = note[i];
+    s = H.pasHora(s, { tip: "ratat", fraza: n.fraza, notaTip: n.tip, perecheRatata: n.tip === "dublu" && ratataDubla.has(n.pereche) });
+    if (n.tip === "dublu") ratataDubla.add(i);
+    judecate[i] = "ratat";
+    cursor = i + 1;
+    aplicaEfecte(s, performance.now());
+    if (n.tip !== "aur") { Sunet.ratare(); mesaj(n.fraza === 0 ? H.TEXTE.incalzire : H.TEXTE.ratat, n.fraza === 0 ? "#9aa3c0" : "#ff6a6a", 0.6); flashPoarta = -1; }
+  }
+}
+
+/* ─── Particule și mesaje ─── */
+function scantei(perfect) {
+  const n = perfect ? 10 : 6;
+  for (let i = 0; i < n && particule.length < MAX_PART; i++) {
+    const u = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 80 + Math.random() * 160;
+    particule.push({ x: CX, y: CY + R_RIM, vx: Math.cos(u) * v, vy: Math.sin(u) * v, t: 0, max: 0.5, tip: perfect ? "x" : "a" });
+  }
+  for (let i = 0; i < 6 && particule.length < MAX_PART; i++) particule.push({ x: CX + (Math.random() - 0.5) * 80, y: 812, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 40, t: 0, max: 0.6, tip: "praf" });
+}
+function mesaj(text, cul, durata = 1) { mesaje.push({ text, cul, t: 0, max: durata }); if (mesaje.length > 4) mesaje.shift(); }
+function anunta(t) { $("anunt").textContent = t; }
+
+/* ─── Desen ─── */
+const ZGOMOT = H.mulberry32(77);
+const scanteiFoc = [];
+function deseneaza(acum, tSong) {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (FUNDAL) cx.drawImage(FUNDAL, 0, 0, cssW, cssH);
+  cx.setTransform(dpr * k, 0, 0, dpr * k, 0, scuturare * 2 * dpr * k);   // mică săritură a camerei la Perfect
+  const sec = acum / 1000;
+  const bataie = 60 / (hora.fraze[frazaCur] ? hora.fraze[frazaCur].bpm : 96);
+  const fazaBataie = stare === "joc" && tSong > 0 ? (((tSong - (hora.fraze[frazaCur] ? hora.fraze[frazaCur].t0 : 0)) % bataie) + bataie) % bataie / bataie : (sec * 1.6) % 1;
+  const puls = Math.exp(-fazaBataie * 6);
+  // felinarele pe două lănțișoare
+  const P = PAL[paletaId] || PAL.rosu;
+  cx.strokeStyle = "rgba(200,180,140,0.35)"; cx.lineWidth = 1.2;
+  const lantern = [];
+  // două lănțișoare (catenare) între trei stâlpi, cu câte cinci felinare de hârtie
+  const lant = (x, xm) => 158 - 180 * (Math.cosh((x - xm) / 180) - 1) * 0.28;
+  for (const [x0, x1] of [[20, 300], [300, 580]]) {
+    const xm = (x0 + x1) / 2;
+    cx.beginPath();
+    for (let x = x0; x <= x1; x += 6) cx.lineTo(x, lant(x, xm));
+    cx.stroke();
+    for (let q = 1; q < 6; q++) { const x = x0 + ((x1 - x0) * q) / 6; lantern.push([x, lant(x, xm) + 8]); }
+  }
+  const aLampa = Math.min(1, 0.55 + 0.45 * puls + lampaPuls * 0.5);
+  cx.globalCompositeOperation = "lighter";
+  cx.globalAlpha = 0.5 * aLampa;
+  for (const [x, y] of lantern) cx.drawImage(LUMINA_LAMPA, x - 22, y - 22, 44, 44);
+  cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
+  for (const [x, y] of lantern) { cx.fillStyle = `rgba(${P.lampa[0]},${P.lampa[1]},${P.lampa[2]},${0.75 + 0.25 * aLampa})`; cx.beginPath(); cx.ellipse(x, y, 5, 7, 0, 0, 6.283); cx.fill(); cx.fillStyle = "#2a1a10"; cx.fillRect(x - 3, y - 9, 6, 2); }
+
+  // pământul care se rotește încet
+  if (PAMANT) {
+    cx.save(); cx.translate(CX, CY); cx.rotate(REDUS ? 0 : -0.15 * sec);
+    cx.drawImage(PAMANT, -268, -268, 536, 536);
+    cx.restore();
+  }
+  // focul: lumină, pietre, lemne, flăcări
+  const nFoc = Math.min(90, 30 + 2 * s.marime) * (REDUS ? 0.4 : 1);
+  const raza = 120 + 4 * s.marime;
+  cx.globalCompositeOperation = "lighter";
+  cx.globalAlpha = 0.55 + 0.1 * Math.sin(sec * 9) + 0.08 * puls;
+  cx.drawImage(LUMINA_FOC, CX - raza, CY - raza, raza * 2, raza * 2);
+  cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
+  for (let i = 0; i < 10; i++) { const u = (i / 10) * 6.283; cx.fillStyle = "#3a3640"; cx.beginPath(); cx.arc(CX + Math.cos(u) * 34, CY + Math.sin(u) * 34, 7, 0, 6.283); cx.fill(); }
+  cx.strokeStyle = "#4a2c16"; cx.lineWidth = 7; cx.lineCap = "round";
+  cx.beginPath(); cx.moveTo(CX - 22, CY - 10); cx.lineTo(CX + 22, CY + 10); cx.moveTo(CX - 22, CY + 10); cx.lineTo(CX + 22, CY - 10); cx.stroke();
+  while (scanteiFoc.length < nFoc) scanteiFoc.push({ x: CX + (ZGOMOT() - 0.5) * 30, y: CY + (ZGOMOT() - 0.5) * 20, vx: (ZGOMOT() - 0.5) * 20, vy: -30 - ZGOMOT() * 40, t: 0, max: 0.6 + ZGOMOT() * 0.7, r: 4 + ZGOMOT() * 6 });
+  if (scanteiFoc.length > nFoc) scanteiFoc.length = Math.floor(nFoc);
+  cx.globalCompositeOperation = "lighter";
+  for (const p of scanteiFoc) {
+    const f = p.t / p.max, cul = f < 0.3 ? [255, 243, 192] : f < 0.6 ? [255, 179, 0] : f < 0.85 ? [255, 106, 0] : [255, 46, 136];
+    cx.fillStyle = `rgba(${cul[0]},${cul[1]},${cul[2]},${(1 - f) * 0.7})`;
+    cx.beginPath(); cx.arc(p.x, p.y, p.r * (1 - f * 0.7), 0, 6.283); cx.fill();
+  }
+  cx.globalCompositeOperation = "source-over";
+
+  // marginea cu banda de scoarță (merge odată cu rozetele)
+  if (MARGINE) {
+    cx.save(); cx.translate(CX, CY); cx.rotate(stare === "joc" ? H.OMEGA * -tSong : REDUS ? 0 : -0.3 * sec);
+    cx.drawImage(MARGINE, -(R_RIM + 16), -(R_RIM + 16), (R_RIM + 16) * 2, (R_RIM + 16) * 2);
+    cx.restore();
+  }
+  // poarta
+  const pIdx = flashPoarta > 0.2 ? 1 : flashPoarta < -0.2 ? 2 : 0;
+  cx.drawImage(POARTA_IMG[pIdx], CX - 45, CY + R_RIM - 66 + 14, 90, 80);
+
+  // dansatorii și mâinile
+  deseneazaDansatori(acum, tSong, fazaBataie);
+
+  // rozetele pe margine
+  if (stare === "joc" || stare === "gata") deseneazaRozete(tSong);
+
+  // inelul de apropiere la poartă
+  if (stare === "joc" && note[cursor]) {
+    const dt = note[cursor].t - tSong;
+    if (dt > 0 && dt < 0.5) {
+      cx.strokeStyle = `rgba(0,229,255,${0.8 - dt})`; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(CX, CY + R_RIM, 16 + 48 * dt, 0, 6.283); cx.stroke();
+    }
+  }
+  // particule
+  for (const p of particule) {
+    const a = 1 - p.t / p.max;
+    if (p.tip === "x") { cx.strokeStyle = `rgba(0,229,255,${a})`; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(p.x - 3, p.y - 3); cx.lineTo(p.x + 3, p.y + 3); cx.moveTo(p.x + 3, p.y - 3); cx.lineTo(p.x - 3, p.y + 3); cx.stroke(); }
+    else if (p.tip === "a") { cx.fillStyle = `rgba(255,179,0,${a})`; cx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+    else { cx.fillStyle = `rgba(160,130,100,${a * 0.6})`; cx.beginPath(); cx.arc(p.x, p.y, 5 + (1 - a) * 6, 0, 6.283); cx.fill(); }
+  }
+  // opincile, în zona degetului mare
+  const picior = pasPicior % 2, ridicat = Math.max(0, 1 - (sec - ultimPas) * 6);
+  for (const lat of [0, 1]) {
+    const x = CX + (lat ? 52 : -52), y = 830 - (lat === picior ? 6 * ridicat : 0), sc = lat === picior ? 1 + 0.08 * ridicat : 1;
+    cx.save(); cx.translate(x, y); cx.rotate(lat ? 0.25 : -0.25); cx.scale(sc, sc);
+    if (OPINCA) cx.drawImage(OPINCA, -40, -20, 80, 40);
+    cx.restore();
+  }
+  if (stare === "start") {
+    cx.fillStyle = "rgba(242,244,255,0.5)"; cx.font = '700 22px ui-monospace,"SF Mono",Menlo,monospace'; cx.textAlign = "center";
+    cx.fillText(H.TEXTE.atinge, CX, 880);
+  }
+  // HUD: scor, multiplicator, cele 24 de locuri
+  if (stare !== "start") deseneazaHud();
+  // mesaje
+  cx.textAlign = "center";
+  mesaje.forEach((m, i) => {
+    const f = m.t / m.max, sc = m.text === H.TEXTE.hop ? 1 + 0.4 * Math.max(0, 1 - m.t * 5) : 1;
+    cx.globalAlpha = f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3;
+    cx.font = `700 ${Math.round(26 * sc)}px ui-monospace,"SF Mono",Menlo,monospace`;
+    const y = 640 - i * 30 - f * 20;
+    cx.fillStyle = "rgba(5,6,15,0.75)"; cx.fillText(m.text, CX + 1.5, y + 1.5);
+    cx.fillStyle = m.cul; cx.fillText(m.text, CX, y);
+  });
+  cx.globalAlpha = 1;
+}
+let ultimPas = 0;
+
+function deseneazaDansatori(acum, tSong, faza) {
+  const sec = acum / 1000;
+  const vizibili = dansatori.filter((d) => d.iese === null || sec * 1000 - d.iese < 800);
+  // mâinile: linii între vecinii din lanț
+  const inLant = dansatori.filter((d) => d.iese === null).sort((a, b) => a.k - b.k);
+  const pozitie = (d) => {
+    const u = H.unghiLoc(d.k);
+    let r = R_DANS;
+    if (d.intra > 0 && acum - d.intra < 700) { const f = (acum - d.intra) / 700; r = R_DANS + (1 - f) * 260; }
+    if (d.iese !== null) { const f = (acum - d.iese) / 800; r = R_DANS + f * 120; }
+    const bob = Math.sin(faza * 6.283) * 2;
+    return [CX + Math.cos(u) * (r + bob), CY + Math.sin(u) * (r + bob), u];
+  };
+  const dupaK = new Map(inLant.map((d) => [d.k, d]));
+  cx.strokeStyle = s.combo >= 3 ? "rgba(0,229,255,0.7)" : "rgba(243,234,216,0.45)"; cx.lineWidth = 3;
+  cx.beginPath();
+  for (const d of inLant) {
+    for (const vk of [d.k + 2, d.k === 0 ? 1 : -1, d.k === H.HORA_MAX - 2 ? H.HORA_MAX - 1 : -1]) {
+      const v = dupaK.get(vk);
+      if (!v || (d.intra > 0 && acum - d.intra < 700) || (v.intra > 0 && acum - v.intra < 700)) continue;
+      const [x1, y1] = pozitie(d), [x2, y2] = pozitie(v);
+      cx.moveTo(x1, y1); cx.lineTo(x2, y2);
+    }
+  }
+  cx.stroke();
+  for (const d of vizibili) {
+    const [x, y, u] = pozitie(d);
+    let a = 1;
+    if (d.iese !== null) a = Math.max(0, 1 - (acum - d.iese) / 800);
+    if (d.intra > 0 && acum - d.intra < 700) a = Math.min(1, (acum - d.intra) / 300);
+    cx.globalAlpha = a;
+    cx.save(); cx.translate(x, y); cx.rotate(u - Math.PI / 2 + Math.sin(faza * 6.283) * 0.06);
+    if (d.k === 0) { cx.strokeStyle = "#39ff88"; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(0, 0, 26, 0, 6.283); cx.stroke(); }
+    const img = DANSATORI[d.v % DANSATORI.length], sz = d.k === 0 ? 50 : 44;
+    const rot = !REDUS && tinut && (d.k === 1 || d.k === 2) ? (performance.now() / 300) % 6.283 : 0;
+    if (rot) cx.rotate(rot);
+    if (img) cx.drawImage(img, -sz * 0.75, -sz * 0.75, sz * 1.5, sz * 1.5);
+    cx.restore();
+  }
+  cx.globalAlpha = 1;
+}
+
+function deseneazaRozete(tSong) {
+  const a0 = Math.max(0, cursor - 14);
+  for (let i = a0; i < note.length; i++) {
+    const n = note[i], dt = n.t - tSong;
+    if (dt > H.ANTICIPARE + 0.05) break;
+    if (dt < -0.35) continue;
+    const u = H.unghiMarker(n.t, tSong);
+    const fade = Math.min(1, (H.POARTA + H.ARC_VIZIBIL - u) / (20 * Math.PI / 180));
+    const jud = judecate[i];
+    let alfa = Math.max(0, fade);
+    if (jud) alfa *= 0.25;
+    if (dt < 0 && !jud) alfa *= Math.max(0, 1 + dt / 0.35);
+    if (alfa <= 0.01) continue;
+    cx.globalAlpha = alfa;
+    const x = CX + Math.cos(u) * R_RIM, y = CY + Math.sin(u) * R_RIM;
+    if (n.tip === "tinut") {
+      const u2 = H.unghiMarker(n.t + n.dur, tSong);
+      cx.strokeStyle = "#39ff88"; cx.lineWidth = 9; cx.lineCap = "round";
+      cx.beginPath(); cx.arc(CX, CY, R_RIM, Math.max(H.POARTA, u), Math.min(H.POARTA + H.ARC_VIZIBIL, u2)); cx.stroke();
+      cx.strokeStyle = "rgba(5,6,15,0.7)"; cx.lineWidth = 2; cx.setLineDash([4, 5]);
+      cx.beginPath(); cx.arc(CX, CY, R_RIM, Math.max(H.POARTA, u), Math.min(H.POARTA + H.ARC_VIZIBIL, u2)); cx.stroke();
+      cx.setLineDash([]);
+    }
+    if (n.tip === "dublu" && n.pereche > i) {
+      const m2 = note[n.pereche], u2 = H.unghiMarker(m2.t, tSong);
+      cx.strokeStyle = "#00e5ff"; cx.lineWidth = 2; cx.setLineDash([3, 3]);
+      cx.beginPath(); cx.arc(CX, CY, R_RIM + 14, u, u2); cx.stroke(); cx.setLineDash([]);
+    }
+    if (n.tip === "aur") { cx.globalCompositeOperation = "lighter"; cx.drawImage(LUMINA_AUR, x - 32, y - 32, 64, 64); cx.globalCompositeOperation = "source-over"; }
+    const sp = ROZETE[n.tip] || ROZETE.pas;
+    if (sp) cx.drawImage(sp, x - 22, y - 22, 44, 44);
+  }
+  cx.globalAlpha = 1;
+}
+
+function deseneazaHud() {
+  cx.fillStyle = "rgba(5,6,15,0.55)"; cx.fillRect(0, 0, LUME_L, Y_HUD - 8);
+  cx.textAlign = "left"; cx.fillStyle = "#f2f4ff";
+  cx.font = '700 30px ui-monospace,"SF Mono",Menlo,monospace';
+  cx.fillText(H.formatNumar(s.scor), 18, 40);
+  cx.font = '700 15px ui-monospace,"SF Mono",Menlo,monospace'; cx.fillStyle = "#9aa3c0";
+  cx.fillText(`×${s.mult}${s.combo > 2 ? "  · " + s.combo : ""}`, 18, 64);
+  // cele 24 de locuri
+  for (let i = 0; i < H.HORA_MAX; i++) {
+    const x = 160 + (i % 12) * 16, y = 30 + Math.floor(i / 12) * 18;
+    cx.fillStyle = i < s.marime ? (i === 0 ? "#39ff88" : "#ffb300") : "rgba(154,163,192,0.25)";
+    cx.beginPath(); cx.arc(x, y, 5, 0, 6.283); cx.fill();
+  }
+  const f = hora.fraze[frazaCur];
+  if (f && f.fel !== "hora") {
+    cx.textAlign = "center"; cx.font = '700 14px ui-monospace,"SF Mono",Menlo,monospace';
+    cx.fillStyle = f.fel === "sarba" ? "#ff2e88" : "#00e5ff";
+    cx.fillText(f.fel === "sarba" ? H.TEXTE.sarba : H.TEXTE.lina, 255, 82);
+  }
+}
+
+/* ─── Bucla ─── */
+let ultim = performance.now(), frameMed = 16;
+function cadru(acum) {
+  requestAnimationFrame(cadru);
+  const dt = Math.min(0.05, Math.max(0, (acum - ultim) / 1000));
+  ultim = acum;
+  frameMed = frameMed * 0.95 + dt * 1000 * 0.05;
+  Ceas.esantion();
+  let tSong = stare === "start" ? 0 : Ceas.la(acum);
+  if (stare === "joc" && !pauza) {
+    H.extindeHora(hora, tSong + 2); note = hora.note;
+    // frazele: hora lină, sârba
+    const fr = note[cursor] ? note[cursor].fraza : frazaCur;
+    const frazaVeche = frazaCur;
+    while (frazaCur < fr) {
+      frazaCur++;
+      s = H.pasHora(s, { tip: "fraza", fel: hora.fraze[frazaCur].fel, notePrecedente: 1 });
+    }
+    if (frazaCur !== frazaVeche) {
+      const f = hora.fraze[frazaCur];
+      if (f.fel === "sarba" && hora.fraze[frazaCur - 1].fel !== "sarba") mesaj(H.TEXTE.sarba, "#ff2e88", 1.2);
+      if (f.fel === "lina" && hora.fraze[frazaCur - 1].fel !== "lina") mesaj(H.TEXTE.lina, "#00e5ff", 1.2);
+    }
+    const tJudecat = tSong - decalaj / 1000;      // același ceas ca atingerile (cu decalajul jucătorului)
+    proceseazaExpirate(tJudecat);
+    if (tinut && tJudecat >= tinut.t + tinut.dur) { s = H.pasHora(s, { tip: "coada", ok: true }); aplicaEfecte(s, acum); tinut = null; }
+    planifica();
+    actualizeazaHud();
+  }
+  if (stare === "gata" && gataLa && acum - gataLa > 1300) { gataLa = 0; arataFinal(); }
+  // animații
+  flashPoarta *= Math.pow(0.02, dt);
+  scuturare = Math.max(0, scuturare - dt * 8);
+  lampaPuls = Math.max(0, lampaPuls - dt);
+  for (const p of particule) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; }
+  particule = particule.filter((p) => p.t < p.max);
+  for (const p of scanteiFoc) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t >= p.max) { p.t = 0; p.x = CX + (ZGOMOT() - 0.5) * 30; p.y = CY + (ZGOMOT() - 0.5) * 20; p.vx = (ZGOMOT() - 0.5) * 20; p.vy = -30 - ZGOMOT() * 40; } }
+  for (const m of mesaje) m.t += dt;
+  mesaje = mesaje.filter((m) => m.t < m.max);
+  dansatori = dansatori.filter((d) => d.iese === null || acum - d.iese < 900);
+  // desenul, cu o mică scuturare la Perfect
+  deseneaza(acum, tSong);
+}
+
+/* ─── UI ─── */
+let hudVechi = "";
+function actualizeazaHud() {
+  const c = `${s.scor}|${s.marime}`;
+  if (c === hudVechi) return;
+  hudVechi = c;
+}
+function actualizeazaBord() {
+  $("best-azi").textContent = H.formatNumar(bestAzi ? bestAzi.scor : 0);
+  $("best-cerc").textContent = bestAzi ? bestAzi.maxHora : 0;
+  $("record").textContent = H.formatNumar(record ? record.scor : 0);
+  $("streak").textContent = GamesRO.streak(SLUG);
+  $("sinc-val").textContent = `${decalaj > 0 ? "+" : ""}${decalaj} ms`;
+}
+function construiestePalete() {
+  const deblocate = H.paletaPentru(record ? record.maxHora : 0);
+  if (!deblocate.includes(paletaId)) paletaId = "rosu";
+  for (const c of [$("palete"), $("palete-final")]) {
+  c.innerHTML = "";
+  for (const p of H.PALETE) {
+    const P = PAL[p.id], b = document.createElement("button");
+    b.type = "button"; b.className = "paleta";
+    b.style.background = `conic-gradient(${P.ie} 0 50%, ${P.basma} 50% 75%, ${P.ie2} 75% 100%)`;
+    b.setAttribute("aria-label", p.nume + (deblocate.includes(p.id) ? "" : " (blocată)"));
+    b.setAttribute("aria-pressed", String(p.id === paletaId));
+    b.disabled = !deblocate.includes(p.id);
+    b.addEventListener("click", () => {
+      paletaId = p.id; ls.set(`gro:${SLUG}:paleta`, p.id); construiestePalete(); construiesteCache();
+      const nou = c.querySelector(`[data-id="${p.id}"]`); if (nou) nou.focus({ preventScroll: true });   // focusul rămâne pe paleta aleasă
+    });
+    b.dataset.id = p.id;
+    c.appendChild(b);
+  }
+  }
+}
+
+function intraInHora() {
+  const azi = GamesRO.seedAzi();
+  if (azi !== ZI) { ZI = azi; bestAzi = citesteRezultat(`gro:${SLUG}:${ZI}`); actualizeazaBord(); }   // a trecut miezul nopții: hora zilei noi
+  Sunet.init();
+  if (Sunet.ac && Sunet.ac.state === "suspended") Sunet.ac.resume();
+  resetJoc();
+  stare = "joc"; pauza = false;
+  Ceas.porneste();
+  $("ecran-start").hidden = true; $("ecran-final").hidden = true;
+  $("pauza-btn").hidden = false; $("sunet").hidden = false;
+  if (scena.scrollIntoView) scena.scrollIntoView({ block: "nearest", behavior: REDUS ? "auto" : "smooth" });
+  anunta("Hora a început. Atinge pe ritm.");
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+
+let numaratoare = null;             // timerul numărătorii de la reluare
+function puneInPauza() {
+  if (numaratoare) {                // pauză în timpul numărătorii: ceasul e încă înghețat, revenim la ecranul de pauză
+    clearTimeout(numaratoare); numaratoare = null;
+    if (Sunet.ac) Sunet.ac.suspend();
+    $("ecran-numar").hidden = true; $("ecran-pauza").hidden = false;
+    $("continua").focus({ preventScroll: true });
+    return;
+  }
+  if (stare !== "joc" || pauza) return;
+  pauza = true;
+  Ceas.ingheata();
+  if (tinut) { s = H.pasHora(s, { tip: "coada", ok: true, faraBonus: true }); tinut = null; }
+  if (Sunet.ac) Sunet.ac.suspend();
+  $("ecran-pauza").hidden = false;
+  $("continua").focus({ preventScroll: true });
+  anunta("Pauză. Apasă Continuă sau Space.");
+}
+function continua() {
+  if (!pauza || numaratoare) return;
+  // pornim sunetul chiar acum, în gestul jucătorului (iOS nu-l mai pornește dintr-un timer); ceasul cântecului rămâne înghețat
+  // în timpul numărătorii masterul tace: sunetele programate dinainte de pauză nu se aud pe „trei”
+  if (Sunet.ac) { Sunet.master.gain.cancelScheduledValues(Sunet.ac.currentTime); Sunet.master.gain.setValueAtTime(0, Sunet.ac.currentTime); }
+  if (Sunet.ac && Sunet.ac.state !== "running") Sunet.ac.resume().catch(() => { /* reîncercăm la prima atingere */ });
+  $("ecran-pauza").hidden = true;
+  $("ecran-numar").hidden = false;
+  let n = 3;
+  $("numar").textContent = n;
+  const pas = () => {
+    n--;
+    if (n > 0) { $("numar").textContent = n; numaratoare = setTimeout(pas, 500); return; }
+    numaratoare = null;
+    $("ecran-numar").hidden = true;
+    pauza = false;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    Ceas.dezgheata();
+    if (Sunet.ac) {
+      planificatPana = Ceas.program();        // reprogramăm fereastra de după pauză pe ceasul nou
+      Sunet.master.gain.cancelScheduledValues(Sunet.ac.currentTime);
+      Sunet.master.gain.setTargetAtTime(Sunet.pornit ? 0.8 : 0, Sunet.ac.currentTime, 0.02);
+    }
+  };
+  numaratoare = setTimeout(pas, 500);
+}
+
+function arataFinal() {
+  $("pauza-btn").hidden = true;
+  const r = { scor: s.scor, maxHora: s.maxHora, fraze: frazaCur + 1, perfecte: s.perfecte, istoric: esantioneaza(istoric) };
+  $("sunet").hidden = true;
+  // rezultatul se socotește pe ziua horei jucate (chiar dacă s-a terminat după miezul nopții)
+  const peDisc = citesteRezultat(`gro:${SLUG}:${ZI}`);   // alt tab poate fi scris între timp; fără stocare, păstrăm ce avem în memorie
+  if (peDisc && (!bestAzi || peDisc.scor > bestAzi.scor)) bestAzi = peDisc;
+  const eraAzi = bestAzi ? bestAzi.scor : -1;
+  if (!bestAzi || r.scor > bestAzi.scor) { bestAzi = r; GamesRO.marcheazaJucat(SLUG, r, ZI); }
+  const paleteInainte = H.paletaPentru(record ? record.maxHora : 0);
+  let nota, evidentiat = false;
+  if (!record || r.scor > record.scor || r.maxHora > record.maxHora) {
+    const avea = !!record, scorNou = !record || r.scor > record.scor;
+    record = { scor: Math.max(r.scor, record ? record.scor : 0), maxHora: Math.max(r.maxHora, record ? record.maxHora : 0), zi: ZI };
+    ls.set(CHEIE_RECORD, JSON.stringify(record));
+    nota = !avea ? "Primul tău record. Acum bate-l!" : scorNou ? H.TEXTE.record : `${H.TEXTE.celMaiMare}, record nou: ${r.maxHora}`;
+    evidentiat = avea;
+  } else if (r.scor > eraAzi && eraAzi >= 0) nota = "Cel mai bun scor de azi!";
+  else nota = `Azi: ${H.formatNumar(bestAzi.scor)} · Record: ${H.formatNumar(record.scor)}`;
+  const noi = H.insigneNoi(s, insigne);
+  const paleteNoi = H.paletaPentru(record.maxHora).filter((id) => !paleteInainte.includes(id)).map((id) => H.PALETE.find((x) => x.id === id).nume);
+  if (noi.length) { insigne = [...insigne, ...noi]; ls.set(`gro:${SLUG}:insigne`, JSON.stringify(insigne)); }
+  $("final-titlu").textContent = H.TEXTE.gata;
+  $("final-scor").textContent = H.formatNumar(r.scor);
+  $("final-cerc").textContent = r.maxHora;
+  $("final-fraze").textContent = r.fraze;
+  $("final-perfecte").textContent = r.perfecte;
+  const rec = $("final-record");
+  rec.textContent = nota;
+  rec.classList.toggle("nou", evidentiat || nota.startsWith("Cel mai bun"));
+  const deblocate = [...noi.map((id) => H.INSIGNE.find((x) => x.id === id).nume), ...paleteNoi.map((n) => `paleta „${n}”`)];
+  $("final-insigne").textContent = deblocate.length ? `${H.TEXTE.deblocat}: ${deblocate.join(", ")}` : "";
+  const sug = H.sugestieDecalaj(erori);
+  $("final-sincron").hidden = !sug;
+  if (sug) { $("final-sincron-text").textContent = H.TEXTE.sugestie; $("aplica-sincron").dataset.v = String(Math.max(-150, Math.min(150, decalaj + sug))); }
+  $("ecran-final").hidden = false;
+  construiestePalete();
+  actualizeazaBord();
+  anunta(H.textScor(r.scor, r.maxHora));
+  $("din-nou").focus({ preventScroll: true });
+}
+function esantioneaza(v) { if (v.length <= 40) return v; const out = []; for (let i = 0; i < 40; i++) out.push(v[Math.floor((i * v.length) / 40)]); return out; }
+
+async function distribuie() {
+  const b = bestAzi;
+  if (!b) return;
+  const out = await GamesRO.share(SLUG, H.grilaShare({ maxHora: b.maxHora, fraze: b.fraze, perfecte: b.perfecte, istoric: b.istoric }), H.textScor(b.scor, b.maxHora), ZI);
+  const btn = $("share");
+  if (out === "copied" || out === false) { btn.textContent = out === "copied" ? "Copiat!" : "Copiază manual"; setTimeout(() => { btn.textContent = H.TEXTE.trimite; }, 1500); }
+}
+
+/* ─── Input: un deget, pe ceasul audio ─── */
+const activi = new Map();
+function inLume(e) { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * LUME_L, y: ((e.clientY - r.top) / r.height) * LUME_H }; }
+const tAtingere = (ts) => Ceas.la(ts) - decalaj / 1000;
+scena.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button, .panou")) return;
+  if (stare !== "joc" || pauza) return;
+  if (inLume(e).y < Y_HUD) return;
+  e.preventDefault();
+  try { scena.setPointerCapture(e.pointerId); } catch { /* nu e critic */ }
+  const activ = document.activeElement;
+  if (activ && activ !== document.body && activ.blur) activ.blur();
+  activi.set(e.pointerId, true);
+  Sunet.init();                       // dacă sunetul a rămas suspendat (iOS), îl repornește în gest
+  ultimPas = performance.now() / 1000;
+  atinge(tAtingere(e.timeStamp || performance.now()));
+});
+const ridica = (e) => { if (!activi.has(e.pointerId)) return; activi.delete(e.pointerId); if (!activi.size) elibereaza(tAtingere(e.timeStamp || performance.now())); };
+scena.addEventListener("pointerup", ridica);
+scena.addEventListener("pointercancel", ridica);
+scena.addEventListener("contextmenu", (e) => e.preventDefault());
+let tastaJos = false;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "p" || e.key === "P" || e.key === "Escape") { if (stare === "joc" && !e.repeat) { e.preventDefault(); pauza && !numaratoare ? continua() : puneInPauza(); } return; }
+  if (e.target.closest && e.target.closest("button, a, summary, input")) return;
+  if (e.code !== "Space" && e.key !== "Enter") return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (stare === "start") { intraInHora(); return; }
+  if (stare === "gata" && !$("ecran-final").hidden) { intraInHora(); return; }
+  if (pauza) { continua(); return; }
+  tastaJos = true; ultimPas = performance.now() / 1000;
+  Sunet.init();
+  atinge(tAtingere(e.timeStamp || performance.now()));
+});
+document.addEventListener("keyup", (e) => {
+  if ((e.code === "Space" || e.key === "Enter") && tastaJos) { tastaJos = false; elibereaza(tAtingere(e.timeStamp || performance.now())); }
+});
+$("intra").addEventListener("click", intraInHora);
+$("din-nou").addEventListener("click", intraInHora);
+$("continua").addEventListener("click", continua);
+$("pauza-btn").addEventListener("click", (e) => { e.currentTarget.blur(); puneInPauza(); });
+$("sunet").addEventListener("click", (e) => { Sunet.init(); Sunet.comuta(); e.currentTarget.blur(); });
+$("share").addEventListener("click", distribuie);
+document.querySelector("#reguli summary").addEventListener("click", (e) => { if (e.detail > 0) e.currentTarget.blur(); });
+const schimbaDecalaj = (d) => { decalaj = Math.max(-150, Math.min(150, decalaj + d)); ls.set(`gro:${SLUG}:decalaj`, String(decalaj)); actualizeazaBord(); };
+// „lovesc prea devreme” → atingerile se socotesc mai târziu (decalaj negativ), și invers
+$("sinc-devreme").addEventListener("click", (e) => { schimbaDecalaj(-10); if (e.detail > 0) e.currentTarget.blur(); });
+$("sinc-tarziu").addEventListener("click", (e) => { schimbaDecalaj(10); if (e.detail > 0) e.currentTarget.blur(); });
+$("aplica-sincron").addEventListener("click", (e) => { e.currentTarget.blur(); decalaj = parseInt(e.currentTarget.dataset.v, 10) || 0; ls.set(`gro:${SLUG}:decalaj`, String(decalaj)); actualizeazaBord(); $("final-sincron").hidden = true; });
+const pauzaAscuns = () => { if (document.hidden) puneInPauza(); };
+const pauzaBlur = () => { if (stare === "joc") puneInPauza(); };
+document.addEventListener("visibilitychange", pauzaAscuns);
+window.addEventListener("blur", pauzaBlur);
+
+/* ─── Header: ceas ─── */
+function ceas() {
+  const now = new Date();
+  $("clock-time").textContent = now.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+  $("clock-date").textContent = now.toLocaleDateString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function init() {
+  redimensioneaza();
+  construiestePalete();
+  dansatori = Array.from({ length: H.HORA_START }, (_, i) => ({ k: i, v: (i * 3 + 1) % 4, intra: -9, iese: null }));
+  actualizeazaBord();
+  afiseazaSunet();
+  ceas();
+  setInterval(ceas, 15000);
+  setInterval(() => { if (stare === "joc" && !pauza) planifica(); }, 25);
+  if (!bestAzi && GamesRO.streak(SLUG) === 0) $("reguli").open = true;
+  const reface = () => redimensioneaza();
+  window.addEventListener("resize", reface);
+  if (typeof ResizeObserver !== "undefined") { let lat = 0; new ResizeObserver(() => { if (scena.clientWidth !== lat) { lat = scena.clientWidth; reface(); } }).observe(scena); }
+
+  requestAnimationFrame((t) => { ultim = t; cadru(t); });
+}
+
+init();
+</script>
+</body>
+</html>
