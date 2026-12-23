@@ -1,674 +1,79 @@
-<!DOCTYPE html>
-<html lang="ro">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Serpentine — GAMES.ro</title>
-<meta name="robots" content="noindex">
-<meta name="description" content="Serpentine: 18 etape pe șase drumuri de munte din România, cu fizică adevărată: frâne care se încing, vânt, ploaie, polei, oi și pietre. 3D în browser, cu un singur deget.">
-<link rel="canonical" href="https://games.ro/joc/serpentine">
-<meta property="og:title" content="Serpentine — GAMES.ro">
-<meta property="og:description" content="18 etape pe șase drumuri de munte din România, cu fizică adevărată: frâne care se încing, vânt, ploaie, polei, oi și pietre care cad.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://games.ro/joc/serpentine">
-<style>
-/* ==== SURSA: site-new/tokens.css — nu edita aici ==== */
-:root {
-  --bg-deep: #05060f;
-  --bg-mid: #0b0d1f;
-  --bg-panel: rgba(10, 14, 28, 0.92);
-  --bg-panel-solid: #0a0e1c;
-  --bg-cabinet: rgba(8, 11, 24, 0.96);
-  --neon-cyan: #00e5ff;
-  --neon-magenta: #ff2e88;
-  --amber: #ffb300;
-  --live: #39ff88;
-  --text: #f2f4ff;
-  --text-dim: #9aa3c0;
-  --text-faint: #5a6284;
-  --font-display: "Avenir Next Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
-  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --tracking-display: 0.14em;
-  --tracking-label: 0.22em;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 40px;
-  --space-6: 64px;
-  --radius-panel: 14px;
-  --radius-cabinet: 10px;
-  --radius-btn: 6px;
-  --border-neon: 1px solid rgba(0, 229, 255, 0.55);
-  --border-neon-strong: 2px solid var(--neon-cyan);
-  --border-magenta: 1px solid rgba(255, 46, 136, 0.5);
-  --glow-cyan: 0 0 10px rgba(0, 229, 255, 0.55), 0 0 28px rgba(0, 229, 255, 0.22), inset 0 0 12px rgba(0, 229, 255, 0.08);
-  --glow-magenta: 0 0 10px rgba(255, 46, 136, 0.5), 0 0 24px rgba(255, 46, 136, 0.2);
-  --glow-amber: 0 0 12px rgba(255, 179, 0, 0.6), 0 0 30px rgba(255, 179, 0, 0.25);
-  --text-glow-cyan: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 229, 255, 0.5);
-  --text-glow-magenta: 0 0 10px var(--neon-magenta);
-  --chromatic: -2px 0 var(--neon-cyan), 2px 0 var(--neon-magenta);
-  --ease-arcade: cubic-bezier(0.2, 0.9, 0.3, 1.2);
-  --speed-hover: 150ms;
-  --speed-pulse: 3.5s;
-  --speed-marquee: 4s;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none !important} /* clasele cu display:flex/grid nu au voie să învingă atributul hidden */
-:root{
-  --tinta:44px;           /* ținta minimă de atingere */
-  --bordura:1px;
-}
-body{
-  font-family:var(--font-body);
-  color:var(--text);
-  background:linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-mid) 100%);
-  min-height:100vh;
-  overflow-x:hidden;
-}
-.console{max-width:1200px;margin:0 auto;padding:var(--space-4) var(--space-3) var(--space-5)}
+commit 0c7f2167381c8e11f5c35ddbccae346b8e629d1f
+Author: buhnici <121121339+buhnici@users.noreply.github.com>
+Date:   Wed Dec 23 10:06:32 2026 +0200
 
-/* Header */
-.console-header{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
-  padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4);
-  border:var(--border-neon-strong);border-radius:var(--radius-panel);
-  background:linear-gradient(135deg,rgba(0,229,255,0.10) 0%,var(--bg-panel-solid) 100%);
-}
-.logo-glow{
-  font-family:var(--font-mono);font-weight:700;font-size:1.3rem;
-  letter-spacing:var(--tracking-display);color:var(--text);
-  text-shadow:var(--chromatic),var(--text-glow-cyan);
-  text-decoration:none;
-}
-.logo-glow span{color:var(--neon-magenta);text-shadow:var(--text-glow-magenta)}
-.player-status{display:flex;gap:var(--space-4);font-family:var(--font-mono);font-size:0.85rem}
-.status-label{color:var(--text-dim);text-transform:uppercase;letter-spacing:var(--tracking-label);font-size:0.7rem}
-.status-value{color:var(--text);font-weight:700}
-.clock{text-align:right;font-family:var(--font-mono)}
-.clock-time{font-size:1rem;color:var(--neon-cyan)}
-.clock-date{font-size:0.7rem;color:var(--text-dim)}
+    v52: Serpentine LISTAT — scos noindex, în sitemap, pe homepage (rând întreg în Clasice arcade + știre la Noutăți)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
-/* Accesibilitate */
-:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:3px}
-button{font:inherit;color:var(--text)}
-.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-
-/* Titlu */
-.game-title{
-  font-family:var(--font-display);font-size:2rem;letter-spacing:var(--tracking-display);
-  text-transform:uppercase;color:var(--text);
-  text-shadow:var(--chromatic),var(--text-glow-cyan);
-  text-align:center;margin:var(--space-4) 0 var(--space-3);
-}
-.game-instructions{
-  font-size:0.9rem;line-height:1.5;color:var(--text-dim);text-align:center;margin-bottom:var(--space-4);
-  max-width:600px;margin-left:auto;margin-right:auto;
-}
-.joc{max-width:1168px;margin:0 auto}
-
-/* Bordul: pârtia · azi · record */
-.bord{
-  display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2) var(--space-4);
-  margin-bottom:var(--space-3);font-family:var(--font-mono);
-}
-.bord-item{display:flex;align-items:baseline;gap:var(--space-2)}
-.bord-label{font-size:0.7rem;letter-spacing:var(--tracking-label);color:var(--text-dim)}
-.bord-val{font-size:1rem;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
-
-/* Cum se joacă */
-.reguli{
-  max-width:640px;margin:0 auto var(--space-3);border:var(--bordura) solid var(--text-faint);border-radius:var(--radius-btn);
-  background:var(--bg-cabinet);
-}
-.reguli summary{
-  display:flex;align-items:center;gap:var(--space-2);min-height:var(--tinta);padding:var(--space-2) var(--space-3);
-  cursor:pointer;list-style:none;color:var(--text);
-  font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:var(--tracking-display);text-transform:uppercase;
-}
-.reguli summary::-webkit-details-marker{display:none}
-.reguli summary svg{width:14px;height:14px;flex:none;color:var(--neon-cyan);transition:transform var(--speed-hover) ease}
-.reguli[open] summary svg{transform:rotate(90deg)}
-.reguli summary:hover{color:var(--neon-cyan)}
-.reguli ol{padding:0 var(--space-3) var(--space-3) calc(var(--space-3) * 2);display:grid;gap:var(--space-1)}
-.reguli li{font-size:0.88rem;line-height:1.45;color:var(--text-dim)}
-.reguli li::marker{color:var(--neon-cyan);font-family:var(--font-mono);font-size:0.8rem}
-
-/* Scena: canvasul + HUD + ecranele */
-.scena{
-  position:relative;width:100%;height:min(72vh,660px);min-height:440px;overflow:hidden;overflow:clip;
-  border:var(--border-neon);border-radius:var(--radius-panel);box-shadow:var(--glow-cyan);background:#8fa9cf;
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
-}
-.scena.mare{position:fixed;inset:0;z-index:2147483647;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
-.scena canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-.scena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(20,10,40,0.34) 100%)}
-.hud{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:var(--font-display);color:#fff;text-shadow:0 1px 2px rgba(20,10,40,0.6),0 2px 14px rgba(20,10,40,0.45);font-variant-numeric:tabular-nums}
-.hud-mare{font-size:2.1rem;font-weight:700;line-height:1}
-.hud-mic{margin-top:5px;font-size:0.95rem;font-weight:600}
-.hud-mic.rau{color:#ffb3a0}
-.hud-dr{text-align:right}
-.hud-flori{display:inline-flex;align-items:center;gap:8px}
-.hud-flori svg{width:26px;height:26px}
-.contor{display:grid;grid-template-columns:auto 74px;align-items:center;gap:3px 8px;margin-top:9px;font-size:0.82rem;font-weight:600}
-.contor[data-dr]{justify-content:end}
-.bara{height:6px;border-radius:3px;background:rgba(20,10,40,0.45);overflow:hidden}
-.bara i{display:block;height:100%;width:100%;border-radius:3px;background:#fff}
-.bara i.rau{background:#ff5a3c}
-.viteza{position:absolute;z-index:2;left:18px;bottom:calc(30px + env(safe-area-inset-bottom));pointer-events:none;font-family:var(--font-display);color:#fff;text-shadow:0 1px 2px rgba(20,10,40,0.6),0 2px 14px rgba(20,10,40,0.45);font-variant-numeric:tabular-nums;font-weight:700;font-size:2.7rem;line-height:1}
-.viteza small{font-size:0.95rem;font-weight:600;margin-left:6px}
-.progres{position:absolute;z-index:2;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));height:5px;border-radius:3px;background:rgba(255,255,255,0.28);pointer-events:none}
-.progres i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:#fff}
-.progres b{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:#ff3b1f;border:2px solid #fff}
-.progres u{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#bfe4ff}
-.strigat{position:absolute;z-index:2;left:0;right:0;top:25%;padding:0 18px;text-align:center;pointer-events:none;font-family:var(--font-display);font-size:clamp(1.5rem,5vw,2.4rem);font-weight:700;color:#fff;text-shadow:0 2px 16px rgba(20,10,40,0.7);opacity:0;transition:opacity 350ms ease}
-.strigat.vad{opacity:1;transition-duration:60ms}
-.sfat{position:absolute;z-index:2;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(24em,calc(100% - 36px));padding:9px 16px;border-radius:20px;background:rgba(26,16,50,0.78);color:#fff;font-size:0.98rem;line-height:1.35;text-align:center;pointer-events:none}
-.butoane{position:absolute;z-index:4;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px}
-.rotund{width:var(--tinta);height:var(--tinta);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.4);border-radius:50%;background:rgba(20,12,40,0.42);color:#fff;cursor:pointer}
-.rotund svg{width:20px;height:20px}
-.rotund:hover{background:rgba(20,12,40,0.7)}
-.pedale{position:absolute;z-index:4;right:14px;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-end}
-.pedala{width:82px;height:82px;border:2px solid rgba(255,255,255,0.6);border-radius:50%;background:rgba(20,12,40,0.45);color:#fff;font-family:var(--font-display);font-size:1rem;font-weight:700;touch-action:none}
-.pedala.mica{width:64px;height:64px;font-size:0.86rem;line-height:1.05}
-.pedala.apasat{background:#ffd23c;border-color:#ffd23c;color:#2a1740}
-.ecran{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;padding:clamp(18px,4vw,42px);padding-top:calc(clamp(18px,4vw,42px) + env(safe-area-inset-top));color:#fff}
-#ecran-start{justify-content:space-between;align-items:flex-start;gap:18px;overflow:auto;background:linear-gradient(180deg,rgba(30,18,60,0.52) 0%,rgba(30,18,60,0.12) 45%,rgba(30,18,60,0.1) 60%,rgba(30,18,60,0.55) 100%)}
-.ecran-loc{padding-top:46px;font-size:1.02rem;font-weight:600;text-shadow:0 1px 10px rgba(30,18,60,0.8)}
-.ecran-titlu{font-family:var(--font-display);font-size:clamp(2.5rem,8.4vw,5.4rem);font-weight:700;line-height:0.98;letter-spacing:-0.02em;color:#fff;text-wrap:balance;text-shadow:0 3px 30px rgba(30,18,60,0.5)}
-.ecran-nota{margin-top:10px;max-width:30em;font-size:1.04rem;line-height:1.45;text-shadow:0 1px 10px rgba(30,18,60,0.85)}
-.tinte{margin-top:14px;display:grid;gap:5px;list-style:none;font-size:1.02rem;font-weight:600;text-shadow:0 1px 10px rgba(30,18,60,0.85)}
-.tinte li{display:flex;align-items:center;gap:9px}
-.stea{width:20px;height:20px;flex:none;fill:rgba(20,12,40,0.35);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
-.stea.da{fill:#ffd23c;stroke:#ffd23c}
-.jos{width:100%}
-.rand{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.porneste{min-height:56px;padding:0 34px;border:0;border-radius:28px;background:#fff;color:#2a1740;font-family:var(--font-display);font-size:1.3rem;font-weight:700;cursor:pointer;box-shadow:0 6px 30px rgba(30,18,60,0.35)}
-.porneste:hover{background:#ffd23c}
-.porneste:disabled{opacity:0.75;cursor:default}
-.comenzi{margin-top:12px;max-width:38em;font-size:0.92rem;line-height:1.4;text-shadow:0 1px 8px rgba(30,18,60,0.9)}
-.ecran.plin{background:rgba(24,12,48,0.82);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-.cap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.cap h2{font-family:var(--font-display);font-size:1.7rem;font-weight:700}
-.sub{color:rgba(255,255,255,0.86);font-size:0.98rem;line-height:1.45;margin-bottom:16px}
-.munte{margin-bottom:20px}
-.munte h3{font-family:var(--font-display);font-size:1.28rem;font-weight:700}
-.munte p{margin:1px 0 9px;color:rgba(255,255,255,0.8);font-size:0.94rem}
-.etape{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.etapa{display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:78px;padding:11px 14px;border:1px solid rgba(255,255,255,0.3);border-radius:14px;background:rgba(255,255,255,0.09);color:#fff;text-align:left;font-weight:600;font-size:1.02rem;cursor:pointer}
-.etapa:hover:not(:disabled){border-color:#ffd23c;background:rgba(255,255,255,0.16)}
-.etapa:disabled{opacity:0.55;cursor:default}
-.etapa.zi{border-color:#ff8fbf}
-.etapa .jos-rand{display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;font-weight:500;font-variant-numeric:tabular-nums}
-.etapa .stea{width:18px;height:18px}
-.insigne{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;list-style:none;margin-bottom:8px}
-.insigne li{padding:10px 13px;border-radius:12px;background:rgba(255,255,255,0.07);font-size:0.9rem;line-height:1.35;color:rgba(255,255,255,0.72)}
-.insigne li b{display:block;color:rgba(255,255,255,0.88);font-size:1rem}
-.insigne li.da{background:rgba(255,210,60,0.2);color:#fff}
-.insigne li.da b{color:#ffd23c}
-#ecran-garaj{justify-content:space-between;pointer-events:none;background:linear-gradient(180deg,rgba(30,18,60,0.45) 0%,transparent 30%)}
-#ecran-garaj>*{pointer-events:auto}
-#ecran-garaj .cap{padding-top:44px}
-.scena.cu-harta .butoane{display:none}
-.fisa{width:min(424px,100%);margin:0 0 0 auto;padding:16px 18px;border-radius:18px;background:rgba(26,16,50,0.86)}
-.fisa-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center}
-.fisa-cap h3{font-family:var(--font-display);font-size:1.5rem;font-weight:700}
-.fisa p{margin:6px 0 10px;font-size:0.95rem;line-height:1.4;text-align:center;color:rgba(255,255,255,0.88)}
-.masuri{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin-bottom:12px;font-size:0.9rem}
-.culori{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px}
-.culoare{width:var(--tinta);height:var(--tinta);border-radius:50%;border:3px solid rgba(255,255,255,0.35);cursor:pointer;color:#fff;font-size:0.78rem;font-weight:700;text-shadow:0 1px 3px #000}
-.culoare[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #ffd23c}
-.culoare:disabled{opacity:0.45;cursor:default}
-#ecran-final{padding-top:calc(66px + env(safe-area-inset-top));align-items:center;justify-content:center;background:rgba(24,12,48,0.28);overflow:auto}
-.panou{width:min(420px,100%);padding:var(--space-4);border-radius:18px;background:rgba(26,16,50,0.88);color:#fff;text-align:center;margin:auto}
-.panou-titlu{font-family:var(--font-display);font-size:1.9rem;font-weight:700;line-height:1.1}
-.panou-scor{margin-top:6px;font-family:var(--font-display);font-size:3.2rem;font-weight:700;line-height:1;color:#ffd23c;font-variant-numeric:tabular-nums}
-.panou-record{margin:6px 0 14px;min-height:1.4em;color:rgba(255,255,255,0.88);font-size:0.98rem;line-height:1.4}
-.panou .tinte{margin:0 0 14px;text-align:left;text-shadow:none}
-.panou .tinte li:not(.da){color:rgba(255,255,255,0.72)}
-.panou dl{display:grid;grid-template-columns:1fr auto;gap:7px 16px;margin-bottom:14px;text-align:left;font-size:0.98rem}
-.panou dt{color:rgba(255,255,255,0.8)}
-.panou dd{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-.vesti{list-style:none;display:grid;gap:7px;margin-bottom:16px;text-align:left}
-.vesti li{padding:9px 13px;border-radius:12px;background:rgba(255,210,60,0.2);font-size:0.95rem;line-height:1.35}
-.panou-btn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn{min-height:48px;padding:0 20px;border:1px solid rgba(255,255,255,0.55);border-radius:24px;background:rgba(20,12,40,0.35);color:#fff;font-family:var(--font-display);font-size:1.08rem;font-weight:700;cursor:pointer}
-.btn:hover:not(:disabled){border-color:#ffd23c;color:#ffd23c}
-.btn:disabled{opacity:0.55;cursor:default}
-.btn.primar{background:#fff;border-color:#fff;color:#2a1740}
-.btn.primar:hover:not(:disabled){background:#ffd23c;border-color:#ffd23c;color:#2a1740}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
-@media (pointer:coarse),(max-width:600px){.sfat{bottom:calc(124px + env(safe-area-inset-bottom))}}
-@media (max-width:700px) and (orientation:portrait){.fisa{margin:0 auto}}
-@media (max-height:520px) and (min-width:560px){.ecran{padding:12px 22px}#ecran-start .ecran-loc{padding-top:0}.ecran-titlu{font-size:2.4rem}.ecran-nota{margin-top:4px}.tinte{margin-top:8px;gap:2px}.comenzi{margin-top:7px;font-size:0.86rem}#ecran-garaj{justify-content:flex-end}#ecran-garaj .cap{position:absolute;left:22px;top:12px;padding-top:0;margin:0}.fisa{width:min(424px,62%);padding:10px 18px}.fisa p{margin:2px 0 6px}.masuri{gap:2px 12px;margin-bottom:8px}.culori{margin-bottom:8px}}
-@media (max-width:600px){.console{padding:var(--space-3) var(--space-2) var(--space-5)}.game-title{font-size:1.5rem}.scena{height:76vh}.hud{left:14px;right:14px}.hud-mare{font-size:1.65rem}.hud-mic{font-size:0.88rem}.contor{grid-template-columns:auto 50px}.viteza{font-size:2.2rem}.butoane{gap:5px}.btn{padding:0 16px}.rand .porneste{width:100%}}
-@media (max-width:420px){.console-header{padding:var(--space-3)}.player-status{gap:var(--space-3)}}
-</style>
-<script defer src="/consimtamant.js"></script></head>
-<body>
-<div class="console">
-<header class="console-header">
-  <a href="/" class="logo-glow">GAMES<span>.ro</span></a>
-  <div class="player-status">
-    <div class="clock">
-      <div class="clock-time" id="clock-time">--:--</div>
-      <div class="clock-date" id="clock-date">--/--/----</div>
-    </div>
-    <div class="status-item">
-      <span class="status-label">STREAK</span>
-      <span class="status-value" id="streak">0</span>
-    </div>
-  </div>
-</header>
-
-<main class="joc" id="joc">
-  <h1 class="game-title">Serpentine</h1>
-  <div class="bord">
-    <div class="bord-item"><span class="bord-label">STELE</span><span class="bord-val" id="b-stele">0 / 54</span></div>
-    <div class="bord-item"><span class="bord-label">BUJORI</span><span class="bord-val" id="b-bujori">0</span></div>
-    <div class="bord-item"><span class="bord-label">DRUMUL ZILEI</span><span class="bord-val" id="best-azi">0</span></div>
-  </div>
-
-  <div class="scena" id="scena">
-    <canvas id="c" role="img" aria-label="O mașină coboară un drum cu serpentine printre munți"></canvas>
-    <div class="hud" id="hud" hidden>
-      <div><div class="hud-mare" id="hud-timp">0:00,0</div><div class="hud-mic" id="hud-tinta"></div>
-        <div class="contor"><span>Mașina</span><span class="bara"><i id="bara-stare"></i></span><span id="et-marfa" hidden>Marfa</span><span class="bara" id="cut-marfa" hidden><i id="bara-marfa"></i></span><span id="et-frane" hidden>Frânele</span><span class="bara" id="cut-frane" hidden><i id="bara-frane"></i></span></div></div>
-      <div class="hud-dr"><div class="hud-mare hud-flori"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="#ff4f93"><circle cx="16" cy="8.5" r="6"/><circle cx="23.2" cy="13.7" r="6"/><circle cx="20.4" cy="22" r="6"/><circle cx="11.6" cy="22" r="6"/><circle cx="8.8" cy="13.7" r="6"/></g><circle cx="16" cy="16" r="4" fill="#ffd23c"/></svg><span id="hud-flori">0</span></div><div class="hud-mic" id="hud-obiectiv"></div></div>
-    </div>
-    <div class="viteza" id="viteza" hidden><span id="hud-viteza">0</span><small>km/h</small></div>
-    <div class="progres" id="progres" hidden><i></i><u id="p-fantoma" hidden></u><b></b></div>
-    <p class="strigat" id="strigat" aria-hidden="true"></p>
-    <p class="sfat" id="sfat" hidden></p>
-    <div class="pedale" id="pedale" hidden><button class="pedala mica" id="p-mana" type="button">Frână de mână</button><button class="pedala" id="p-frana" type="button">Frână</button></div>
-    <div class="butoane">
-      <button class="rotund" id="pauza" type="button" aria-label="Pauză" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"/></svg></button>
-      <button class="rotund" id="mare" type="button" aria-label="Pe tot ecranul" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path id="mare-da" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path id="mare-nu" hidden d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
-      <button class="rotund" id="sunet" type="button" aria-label="Sunet pornit" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path id="sunet-unde" d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/><path id="sunet-mut" hidden d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-    </div>
-
-    <div class="ecran" id="ecran-start">
-      <div>
-        <p class="ecran-loc" id="start-loc">Transfăgărășan</p>
-        <p class="ecran-titlu" id="start-titlu">Serpentine</p>
-        <p class="ecran-nota" id="start-nota">Șase drumuri de munte, optsprezece etape.</p>
-        <ul class="tinte" id="start-tinte"></ul>
-      </div>
-      <div class="jos">
-        <div class="rand"><button class="porneste" id="porneste" type="button" disabled>Se pregătește drumul</button><button class="btn" id="b-reia" type="button" hidden>De la început</button><button class="btn" id="b-harta" type="button">Etape</button><button class="btn" id="b-garaj" type="button">Garaj</button><button class="btn" id="b-asist" type="button" aria-pressed="true">Asistență: da</button></div>
-        <p class="comenzi" id="start-comenzi"></p>
-      </div>
-    </div>
-
-    <div class="ecran plin" id="ecran-harta" hidden>
-      <div class="cap"><h2>Alege drumul</h2><button class="btn" id="harta-inapoi" type="button">Înapoi</button></div>
-      <p class="sub" id="harta-rang"></p>
-      <div id="harta-lista"></div>
-      <h2 class="cap" style="margin-top:8px">Insigne</h2>
-      <ul class="insigne" id="insigne"></ul>
-    </div>
-
-    <div class="ecran" id="ecran-garaj" hidden>
-      <div class="cap"><h2>Garaj</h2><button class="btn" id="garaj-inapoi" type="button">Înapoi</button></div>
-      <section class="fisa" aria-live="polite">
-        <div class="fisa-cap"><button class="rotund" id="g-ant" type="button" aria-label="Mașina anterioară"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="g-nume"></h3><button class="rotund" id="g-urm" type="button" aria-label="Mașina următoare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button></div>
-        <p id="g-spune"></p>
-        <div class="masuri" id="g-masuri"></div>
-        <div class="culori" id="g-culori"></div>
-        <div class="panou-btn"><button class="btn primar" id="g-ia" type="button"></button></div>
-      </section>
-    </div>
-
-    <div class="ecran" id="ecran-final" hidden>
-      <section class="panou" aria-labelledby="final-titlu">
-        <h2 class="panou-titlu" id="final-titlu">Ai ajuns!</h2>
-        <p class="panou-scor" id="final-scor">0</p>
-        <p class="panou-record" id="final-record"></p>
-        <ul class="tinte" id="final-tinte"></ul>
-        <dl id="final-lista"></dl>
-        <ul class="vesti" id="final-vesti"></ul>
-        <div class="panou-btn"><button class="btn primar" id="urmatoarea" type="button">Etapa următoare</button><button class="btn" id="din-nou" type="button">Din nou</button><button class="btn" id="share" type="button">Trimite</button><button class="btn" id="final-harta" type="button">Etape</button></div>
-      </section>
-    </div>
-  </div>
-  <details class="reguli" id="reguli" style="margin-top:var(--space-3)">
-    <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>Cum se joacă</summary>
-    <ol>
-      <li>Mașina accelerează singură. Tu ții volanul: tragi cu degetul stânga–dreapta sau apeși săgețile (ori A și D).</li>
-      <li>Asistența frânează înainte de viraje. O poți opri: conduci mai repede, dar frânezi tu, trăgând degetul în jos, din pedală sau cu săgeata jos.</li>
-      <li>O atingere scurtă (sau tasta H) claxonează: oile se grăbesc, urșii pleacă.</li>
-      <li>Frâna de mână (sau Space) rupe spatele în ace. După ea, volan contra.</li>
-      <li>Mașina se strică la lovituri, frânele slăbesc când se încing, iar apa, frunzele și gheața chiar alunecă.</li>
-      <li>Fiecare etapă are trei stele. Stelele deschid munți noi, iar bujorii cumpără mașini.</li>
-      <li>Drumul zilei e același pentru toată lumea și se schimbă la miezul nopții.</li>
-    </ol>
-  </details>
-  <p class="sr" id="anunt" aria-live="polite"></p>
-</main>
-</div>
-
-<script type="module">
-// ==== Serpentine — pagina (v2, 22.12.2026) ====
-// Drumul: ./serpentine.js. Fizica: ./serpentine-fizica.js. Etapele, garajul și progresul: ./serpentine-niveluri.js (toate testate în Node).
-// Lumea 3D: ./serpentine-scena.js. Aici rămân comenzile, sunetul și ecranele.
-import { GamesRO } from "/shell.js";
-import * as S from "./serpentine.js?v=2";
-import * as F from "./serpentine-fizica.js?v=2";
-import * as N from "./serpentine-niveluri.js?v=2";
-
-const SLUG = "serpentine", ZI = GamesRO.seedAzi(), $ = (id) => document.getElementById(id);
-const REDUS = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const MOBIL = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
-const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* fără stocare */ } } };
-/** Un rezultat salvat e bun doar dacă e obiect cu scor numeric (cardul de pe homepage scrie doar „1”). */
-const citeste = (k) => { try { const v = JSON.parse(ls.get(k)); return v && typeof v === "object" && Number.isFinite(v.scor) ? v : null; } catch { return null; } };
-const CH_P = `gro:${SLUG}:progres`, chF = (niv) => `gro:${SLUG}:fantoma:${niv.zi ? "zi" : niv.id}`;
-let prog = N.citesteProgres(ls.get(CH_P)), bestAzi = citeste(`gro:${SLUG}:${ZI}`);
-const salveaza = () => ls.set(CH_P, JSON.stringify(prog));
-/** Fantoma drumului zilei poartă ziua cu ea, ca ieri să nu alerge pe drumul de azi. */
-const iaFantoma = (niv) => { const t = ls.get(chF(niv)) || ""; if (!niv.zi) return N.citesteFantoma(t); const [zi, r] = t.split("|"); return +zi === niv.zi ? N.citesteFantoma(r) : null; };
-const el = (tag, prop = {}, ...copii) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(prop)) { if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v); } e.append(...copii.filter((x) => x !== null && x !== undefined)); return e; };
-const cate = (n, unu, multe) => (n === 1 ? unu : `${S.formatNumar(n)} ${n % 100 === 0 && n || n % 100 > 19 ? "de " : ""}${multe}`);
-function stea(da) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", da ? "stea da" : "stea"); p.setAttribute("d", "M12 2.6l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7L12 17.7 6.1 21l1.2-6.7L2.4 9.6l6.7-.9z"); s.append(p); return s; }
-
-/* ─── Sunetul (sintetizat, Web Audio) ─── */
-const Sunet = {
-  ac: null, pornit: ls.get(`gro:${SLUG}:sunet`) !== "0",
-  init() {
-    if (this.ac) { if (this.ac.state === "suspended") this.ac.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { this.ac = new AC(); } catch { return; }
-    const ac = this.ac, n = ac.sampleRate * 2;
-    this.master = ac.createGain(); this.master.gain.value = this.pornit ? 0.6 : 0;
-    const cp = ac.createDynamicsCompressor(); this.master.connect(cp); cp.connect(ac.destination);
-    this.alb = ac.createBuffer(1, n, ac.sampleRate); const d = this.alb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    const bucla = (tip, f, q) => { const s = ac.createBufferSource(); s.buffer = this.alb; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = tip; fl.frequency.value = f; fl.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.master); s.start(); return { fl, g }; };
-    this.vant = bucla("bandpass", 500, 0.5); this.caucT = bucla("bandpass", 1500, 5); this.ploaie = bucla("highpass", 2600, 0.3); this.pietris = bucla("lowpass", 420, 0.8);
-    // motorul: două oscilatoare ușor dezacordate, filtrate
-    this.mF = ac.createBiquadFilter(); this.mF.type = "lowpass"; this.mF.frequency.value = 300; this.mG = ac.createGain(); this.mG.gain.value = 0; this.mF.connect(this.mG); this.mG.connect(this.master);
-    this.osc = [["sawtooth", 1], ["square", 0.5], ["sawtooth", 1.507]].map(([t, r]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = t; g.gain.value = 0.33; o.connect(g); g.connect(this.mF); o.start(); return { o, r }; });
-    this.urm = ac.currentTime + 0.3; this.pasM = 0;
-  },
-  /** Turația, cauciucurile și vântul vin direct din fizică. */
-  mers(J, activ, prog, P) {
-    if (!this.ac) return; const t = this.ac.currentTime, v = activ ? J.v : 0, sarc = J.gaz, ud = P.tema.ploaie, sub = P.T.copertine.some((c) => J.s > c.de && J.s < c.pana);
-    for (const { o, r } of this.osc) o.frequency.setTargetAtTime((J.tur / 30) * r, t, 0.04);
-    this.mF.frequency.setTargetAtTime(200 + J.tur * 0.11 + sarc * 420, t, 0.06); this.mG.gain.setTargetAtTime(activ ? 0.075 + sarc * 0.065 : 0, t, 0.08);
-    this.vant.g.gain.setTargetAtTime(0.02 + (v / 45) * 0.13 + (activ ? Math.min(0.12, Math.abs(J.rafala) * 0.005) : 0), t, 0.2); this.vant.fl.frequency.setTargetAtTime(280 + v * 22, t, 0.2);
-    const moale = P.T.F.mu < 0.6 || ud; this.caucT.g.gain.setTargetAtTime(activ ? J.alunecare * (moale ? 0.03 : 0.085) : 0, t, 0.05); this.caucT.fl.frequency.setTargetAtTime((moale ? 700 : 1250) + 280 * Math.sin(t * 9), t, 0.05);
-    this.ploaie.g.gain.setTargetAtTime(ud ? (sub ? 0.012 : 0.05) : 0, t, 0.15); this.pietris.g.gain.setTargetAtTime(activ && J.v > 3 && (J.margine || J.sup === "pietris") ? 0.3 : activ && J.freaca ? 0.35 : 0, t, 0.05);
-    this.muzica(activ, prog);
-  },
-  /* O temă liniștită, compusă pentru joc: arpegii pe patru acorduri, care se răresc spre amurg. */
-  muzica(activ, prog) {
-    const ac = this.ac, AC = [[0, 7, 12, 16, 19], [-3, 4, 9, 12, 16], [-7, 0, 5, 9, 12], [-5, 2, 7, 11, 14]], pas = 0.231;
-    if (this.urm < ac.currentTime - 0.5) this.urm = ac.currentTime + 0.05;
-    while (this.urm < ac.currentTime + 0.18) {
-      const m = this.pasM++, a = AC[(m >> 4) % 4], q = m % 16, f = (x) => 220 * Math.pow(2, x / 12), dt = this.urm - ac.currentTime;
-      if (q === 0) { this.ton(f(a[0] - 12), 3.2, 0.10, "triangle", dt); for (const x of a.slice(1, 4)) this.ton(f(x), 3.6, 0.022, "sine", dt, 0.7); }
-      if ([0, 3, 6, 8, 11, 14].includes(q) || (activ && q % 2 === 0 && prog < 0.75)) this.ton(f(a[(q * 7 + (m >> 5)) % 5] + 12), 0.9, activ ? 0.036 : 0.045, "triangle", dt);
-      this.urm += pas;
-    }
-  },
-  ton(f, dur, vol, tip = "sine", cand = 0, atac = 0.008, f1 = f) { if (!this.ac) return; const ac = this.ac, t = ac.currentTime + Math.max(0, cand), o = ac.createOscillator(), g = ac.createGain(); o.type = tip; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + atac); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05); },
-  pufait(dur, tip, f0, f1, vol) { if (!this.ac) return; const ac = this.ac, t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = this.alb; f.type = tip; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random()); s.stop(t + dur); },
-  eveniment(e, J) {
-    if (e.tip === "bujor") { const g = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], f = 660 * Math.pow(2, g[Math.min(e.lant - 1, 10)] / 12); this.ton(f, 0.5, 0.13); this.ton(f * 2, 0.3, 0.05); }
-    else if (e.tip === "claxon") for (const f of [415, 523]) this.ton(f, 0.38, 0.09, "square", 0, 0.01);
-    else if (e.tip === "claxonat") for (const f of [330, 392]) this.ton(f, 0.7, 0.07, "square", 0, 0.03);
-    else if (e.tip === "derapaj" || e.tip === "razant") { this.ton(880, 0.3, 0.08, "triangle"); this.ton(1318, 0.45, 0.08, "triangle", 0.09); }
-    else if (e.tip === "cade") { this.pufait(1.3, "lowpass", 300, 90, 0.7); this.ton(58, 1.0, 0.2, "sine", 0, 0.05, 38); }
-    else if (e.tip === "reluat") this.ton(300, 0.35, 0.12, "triangle", 0, 0.01, 480);
-    else if (e.tip === "parapet") { const k = Math.min(1, 0.35 + e.forta * 0.1); this.pufait(0.25, "bandpass", 2600, 700, 0.5 * k); this.ton(130, 0.2, 0.3 * k, "square", 0, 0.004, 60); }
-    else if (e.tip === "lovitura") { const o = e.o.tip; this.pufait(0.3, "lowpass", 900, 150, 0.6); if (o === "oaie") for (let i = 0; i < 6; i++) this.ton(i % 2 ? 520 : 440, 0.11, 0.07, "sawtooth", 0.1 + i * 0.07); else if (o === "urs") this.ton(110, 0.7, 0.2, "sawtooth", 0.08, 0.05, 62); else if (o === "masina" || o === "camion") for (const f of [392, 494]) this.ton(f, 0.5, 0.09, "square", 0.05); else this.ton(90, 0.25, 0.4, "sine", 0, 0.004, 40); }
-    else if (e.tip === "esec") [7, 3, 0, -5].forEach((x, i) => this.ton(330 * Math.pow(2, x / 12), 0.9, 0.12, "triangle", i * 0.18));
-    else if (e.tip === "finis") [0, 4, 7, 12, 16, 19, 24].forEach((x, i) => this.ton(440 * Math.pow(2, x / 12), 1.3, 0.1, "triangle", i * 0.09));
-  },
-  comuta() { this.pornit = !this.pornit; ls.set(`gro:${SLUG}:sunet`, this.pornit ? "1" : "0"); if (this.ac) this.master.gain.setTargetAtTime(this.pornit ? 0.6 : 0, this.ac.currentTime, 0.03); afisSunet(); },
-};
-function afisSunet() { const b = $("sunet"); b.setAttribute("aria-pressed", String(Sunet.pornit)); b.setAttribute("aria-label", Sunet.pornit ? "Sunet pornit" : "Sunet oprit"); $("sunet-unde").toggleAttribute("hidden", !Sunet.pornit); $("sunet-mut").toggleAttribute("hidden", Sunet.pornit); }
-
-/* ─── Starea paginii ─── */
-let Z = null, rend = null, creeaza = null, P = null, niv = null, J = null, stare = "incarca", pauza = false, garaj = false, timp = 0, tFinal = 0, rezultat = null, rest = 0;
-let reper = null, inreg = [], fantoma = null, aFostFrana = false, tSfat = 0, primaOara = !prog.curse;
-const scena = $("scena"), ECRANE = ["start", "harta", "garaj", "final"];
-const anunta = (t) => { $("anunt").textContent = t; };
-const arata = (nume) => { for (const e of ECRANE) $(`ecran-${e}`).hidden = e !== nume; scena.classList.toggle("cu-harta", nume === "harta" || nume === "garaj"); };
-const hudVizibil = (da) => { for (const x of ["hud", "viteza", "progres", "pauza"]) $(x).hidden = !da; $("pedale").hidden = !da || !MOBIL; if (!da) $("sfat").hidden = true; };
-function bord() { $("b-stele").textContent = `${N.numarStele(prog)} / 54`; $("b-bujori").textContent = S.formatNumar(prog.bujori); $("best-azi").textContent = S.formatNumar(bestAzi ? bestAzi.scor : 0); $("streak").textContent = GamesRO.streak(SLUG); }
-let tStrigat = 0;
-function striga(t, cat = 1.1) { $("strigat").textContent = t; $("strigat").classList.add("vad"); tStrigat = cat; }
-function sfat(t, cat = 4.5) { $("sfat").textContent = t; $("sfat").hidden = false; tSfat = cat; }
-const bagaj = () => ({ "bicaz-3": "damigeana", "prislop-2": "oua" }[niv.id] || "valize");
-const fizica = () => N.fizicaMasinii(prog.masina, niv, P.T);
-
-function mare(da) {
-  scena.classList.toggle("mare", da); document.documentElement.style.overflow = da ? "hidden" : "";
-  $("mare").setAttribute("aria-pressed", String(da)); $("mare").setAttribute("aria-label", da ? "Ieși din tot ecranul" : "Pe tot ecranul");
-  $("mare-da").toggleAttribute("hidden", da); $("mare-nu").toggleAttribute("hidden", !da); masoara();
-}
-
-/* ─── Încărcarea unei etape ─── */
-/** În spatele meniului merge pilotul automat, fără limită de timp și fără marfă care se varsă. */
-function prezentare() { J = F.stareNoua(P.T, fizica(), { ...N.optiuni(niv, true), fragil: 0, limita: 1e9 }); while (J.s < 120) F.pas(J, P.T, F.pilot(J, P.T), S.PAS); Z.reseteaza(); }
-async function incarca(n, titlu) {
-  stare = "incarca"; pauza = garaj = false; hudVizibil(false); arata("start"); const b = $("porneste"); b.disabled = true; b.textContent = "Se pregătește drumul";
-  niv = n; if (P?.niv !== n) { P = N.pregateste(n); reper = null; if (Z) { Z.elibereaza(); Z = null; } }
-  fisa(titlu); await new Promise((r) => setTimeout(r, 40)); if (niv !== n) return;
-  if (!Z) { Z = creeaza(rend || $("c"), P, S.creeazaRelief(P.T, P.relief), { mobil: MOBIL, redus: REDUS, masina: prog.masina, culoare: prog.culoare, bagaj: bagaj() }); rend = Z.renderer; if (fara) Z.faraUmbre(); }
-  else Z.schimbaMasina(prog.masina, prog.culoare, bagaj());
-  if (n.zi && !reper) { const r = N.cursaReper(P), t = r.t + r.penal; reper = { t, total: N.scor(r, t).total }; }
-  fantoma = iaFantoma(n); Z.puneFantoma(null); masoara(); prezentare(); stare = "start"; b.disabled = false; b.textContent = "Pornește"; b.focus({ preventScroll: true });
-}
-/** Fișa etapei: ce ți se cere și ce ai luat deja. */
-function fisa(titlu) {
-  const z = N.ZONE[niv.zona]; $("start-loc").textContent = titlu ? `${z.nume} · ${niv.nume}` : z.nume; $("start-titlu").textContent = titlu || niv.nume; $("start-nota").textContent = niv.spune;
-  if (niv.zi) $("start-tinte").replaceChildren(el("li", {}, bestAzi ? `Azi ai făcut ${S.formatNumar(bestAzi.scor)} puncte${bestAzi.medalie ? ` (${bestAzi.medalie})` : ""}` : "Punctaj și medalii, o singură zi"));
-  else { const a = prog.stele[niv.id] || []; $("start-tinte").replaceChildren(...N.obiective(niv).map((o, i) => el("li", {}, stea(a[i]), N.descrie(o, P.bujori)))); }
-  $("b-reia").hidden = true; $("b-garaj").hidden = $("b-asist").hidden = false; afisAsist();
-}
-function afisAsist() { $("b-asist").textContent = `Asistență: ${prog.asist ? "da" : "nu"}`; $("b-asist").setAttribute("aria-pressed", String(prog.asist)); $("start-comenzi").textContent = (MOBIL ? "Tragi cu degetul stânga–dreapta ca să virezi. O atingere scurtă claxonează. " : "Săgeți sau A și D pentru volan, jos pentru frână, Space pentru frâna de mână, H pentru claxon. ") + (prog.asist ? "Asistența frânează singură înainte de viraje." : "Fără asistență frânezi tu, iar volanul nu te mai ajută."); }
-
-function incepe() {
-  if (!Z || (stare === "incarca")) return;
-  Sunet.init(); arata(""); hudVizibil(true); document.activeElement?.blur?.();
-  if (pauza) { pauza = false; return; }
-  if (MOBIL) mare(true);
-  J = F.stareNoua(P.T, fizica(), N.optiuni(niv, prog.asist)); Z.reseteaza(); Z.puneFantoma(fantoma); stare = "joc"; rest = 0; inreg = []; hudV = ""; aFostFrana = niv.stele.some(([t]) => t === "frane"); elibereazaComenzi();
-  for (const x of ["et-marfa", "cut-marfa"]) $(x).hidden = !J.fragil; for (const x of ["et-frane", "cut-frane"]) $(x).hidden = !aFostFrana; $("p-fantoma").hidden = !fantoma;
-  striga("Drum bun!", 1.4); sfat(primaOara ? (MOBIL ? "Pune degetul oriunde și trage-l stânga–dreapta ca să virezi." : "Virezi cu săgețile sau cu A și D. Mașina accelerează singură.") : niv.spune, primaOara ? 6 : 4.5); anunta(`Ai pornit pe ${niv.nume}.`);
-}
-function puneInPauza() {
-  if (stare !== "joc" || pauza || J.gata) return;
-  pauza = true; elibereazaComenzi(); $("start-titlu").textContent = "Pauză"; $("start-loc").textContent = niv.nume; $("start-nota").textContent = "Drumul te așteaptă exact unde ai rămas."; $("porneste").textContent = "Continuă"; $("b-reia").hidden = false; $("b-garaj").hidden = $("b-asist").hidden = true; hudVizibil(false); arata("start"); $("porneste").focus({ preventScroll: true });
-}
-
-/* ─── Sosirea ─── */
-const ESEC = { masina: ["Mașina a cedat", "Prea multe lovituri. Încearcă mai încet."], marfa: ["Marfa s-a dus", "Frânează înainte de viraj, nu în el."], timp: ["A trecut timpul", "Drumul s-a închis pentru azi. Mai încearcă o dată."] };
-function sfarsit() {
-  stare = "final"; tFinal = timp; const t = J.t + J.penal, p = N.scor(J, reper ? reper.t : t), nou = N.incheie(prog, { J, niv, bujori: P.bujori, T: P.T }); salveaza(); primaOara = false;
-  let vesti = [], nota = "", mare = S.formatTimp(t), titlu = J.esec ? ESEC[J.esec][0] : "Ai ajuns!"; rezultat = null;
-  if (J.esec) { nota = ESEC[J.esec][1]; mare = `${Math.round(S.clamp((J.s - P.T.start) / (P.T.finis - P.T.start), 0, 1) * 100)}%`; }
-  else if (niv.zi) {
-    const m = N.medalie(p.total, reper.total); rezultat = { scor: p.total, timp: Math.round(t * 10) / 10, bujori: J.bujori, lovituri: J.lovituri, medalie: m }; mare = S.formatNumar(p.total); if (m) titlu = `Ai ajuns! ${m}`;
-    bestAzi = citeste(`gro:${SLUG}:${niv.zi}`); const urm = [...N.MEDALII].reverse().find(([, f]) => p.total < reper.total * f);
-    if (!bestAzi || p.total > bestAzi.scor) { nota = bestAzi ? "Cel mai bun rezultat de azi." : "Primul tău rezultat de azi."; bestAzi = rezultat; GamesRO.marcheazaJucat(SLUG, rezultat, niv.zi); nou.record = true; } else nota = `Azi ai făcut și ${S.formatNumar(bestAzi.scor)}.`;
-    if (urm) nota += ` ${urm[0]} de la ${S.formatNumar(Math.ceil(reper.total * urm[1]))}.`;
-  } else { rezultat = { timp: t, bujori: J.bujori, lovituri: J.lovituri, stele: N.obiective(niv).map((o) => !!N.indeplinit(o, J, P.bujori)) }; nota = nou.record ? "Cel mai bun timp al tău." : `Cel mai bun timp: ${S.formatTimp(prog.timpi[niv.id])}`; }
-  if (nou.record && !J.esec) { fantoma = inreg; const txt = N.scrieFantoma(inreg); ls.set(chF(niv), niv.zi ? `${niv.zi}|${txt}` : txt); }
-  for (const z of nou.zone) vesti.push(`S-a deschis un drum nou: ${z.nume}`);
-  for (const id of nou.insigne) { const i = N.INSIGNE.find((x) => x[0] === id); vesti.push(`Insignă nouă: ${i[1]}. ${i[2]}.`); }
-  $("final-titlu").textContent = titlu; $("final-scor").textContent = mare; $("final-record").textContent = nota;
-  const a = prog.stele[niv.id] || []; $("final-tinte").replaceChildren(...(niv.zi ? [] : N.obiective(niv).map((o, i) => el("li", { className: a[i] ? "da" : "" }, stea(a[i]), N.descrie(o, P.bujori) + (nou.stele[i] ? " · nou" : "")))));
-  const linii = niv.zi && !J.esec ? [[`Timp ${S.formatTimp(t)}`, p.timp], [`Bujori ${J.bujori} din ${P.bujori}`, p.bujori], ["Stil", p.stil], [`Mașina ${Math.round(J.stare)}%`, p.stare], ...(p.pro ? [["Fără asistență", p.pro]] : [])]
-    : [["Bujori strânși", `${J.bujori} din ${P.bujori}`], ["Lovituri", J.lovituri], ["Puncte de stil", Math.round(J.stil)], ["Viteza maximă", `${Math.round(J.vMax * 3.6)} km/h`], ...(J.penal ? [["Repuneri pe drum", `+${J.penal} s`]] : [])];
-  $("final-lista").replaceChildren(...linii.flatMap(([x, y]) => [el("dt", {}, x), el("dd", {}, typeof y === "number" ? S.formatNumar(y) : y)]));
-  $("final-vesti").replaceChildren(...vesti.map((v) => el("li", {}, v))); $("final-vesti").hidden = !vesti.length;
-  const u = urmatoarea(); $("urmatoarea").hidden = !u || !!J.esec; $("din-nou").classList.toggle("primar", $("urmatoarea").hidden); $("share").hidden = !rezultat;
-  bord(); anunta(`${titlu} ${nota}`);
-}
-function urmatoarea() { if (niv.zi) return null; const n = N.NIVELURI[N.NIVELURI.indexOf(niv) + 1]; return n && N.deschis(prog, n) ? n : null; }
-function arataFinal() { hudVizibil(false); arata("final"); ($("urmatoarea").hidden ? $("din-nou") : $("urmatoarea")).focus({ preventScroll: true }); }
-
-/* ─── Harta etapelor ─── */
-let inapoi = "start";
-function deschideHarta(de) {
-  inapoi = de; const total = N.numarStele(prog), ziua = N.nivelulZilei(ZI);
-  $("harta-rang").textContent = `${N.rang(total)} · ${cate(total, "o stea", "stele")} din 54 · ${cate(prog.bujori, "un bujor", "bujori")} · ${prog.km.toFixed(1).replace(".", ",")} km`;
-  const buton = (n, jos, dezactivat, clasa = "") => { const b = el("button", { type: "button", className: `etapa ${clasa}`, disabled: dezactivat }, el("span", {}, n.nume), jos); b.addEventListener("click", () => incarca(n)); return b; };
-  const parti = [el("section", { className: "munte" }, el("h3", {}, `Azi: ${N.ZONE[ziua.zona].nume}`), el("p", {}, ziua.spune), el("div", { className: "etape" }, buton(ziua, el("span", { className: "jos-rand" }, bestAzi ? `${S.formatNumar(bestAzi.scor)} puncte` : "Încă nejucat", el("span", {}, bestAzi?.medalie || "")), false, "zi")))];
-  N.ZONE.forEach((z, i) => {
-    const da = N.zonaDeschisa(prog, i), lipsa = z.prag - total;
-    parti.push(el("section", { className: "munte" }, el("h3", {}, z.nume), el("p", {}, da ? z.scurt : `${z.scurt}. Se deschide la ${cate(z.prag, "o stea", "stele")}: ${lipsa === 1 ? "îți mai trebuie una" : `îți mai trebuie ${lipsa}`}.`),
-      el("div", { className: "etape" }, ...N.NIVELURI.filter((n) => n.zona === i).map((n) => {
-        const s = prog.stele[n.id] || [], ok = N.deschis(prog, n), cateS = s.filter(Boolean).length, t = prog.timpi[n.id];
-        const b = buton(n, el("span", { className: "jos-rand" }, el("span", {}, ...[0, 1, 2].map((k) => stea(s[k]))), t ? S.formatTimp(t) : ok ? "" : "Închis"), !ok); b.setAttribute("aria-label", `${n.nume}, ${ok ? `${cateS} din 3 stele` : "închis"}`); return b;
-      }))));
-  });
-  $("harta-lista").replaceChildren(...parti);
-  $("insigne").replaceChildren(...N.INSIGNE.map(([id, nume, ce]) => el("li", { className: prog.insigne.includes(id) ? "da" : "" }, el("b", {}, nume), ce)));
-  arata("harta"); $("ecran-harta").scrollTop = 0; $("harta-inapoi").focus({ preventScroll: true });
-}
-
-/* ─── Garajul ─── */
-let gI = 0;
-function deschideGaraj() { garaj = true; gI = Math.max(0, N.MASINI.findIndex((m) => m.id === prog.masina)); arata("garaj"); arataMasina(); $("g-urm").focus({ preventScroll: true }); }
-function arataMasina() {
-  const m = N.MASINI[gI], f = { ...F.MASINA, ...m.fiz }, are = prog.masini.includes(m.id), stele = N.numarStele(prog);
-  $("g-nume").textContent = m.nume; $("g-spune").textContent = m.spune;
-  $("g-masuri").replaceChildren(...[["Putere", (f.putere / f.masa - 25) / 82], ["Aderență", (f.pneu - 0.86) / 0.23], ["Stabilitate", (f.ecart / 2 / f.cg - 0.75) / 0.85], ["Frâne", (f.discuri / f.masa - 9) / 12]].flatMap(([t, v]) => { const i = el("i"); i.style.width = `${S.clamp(v, 0.06, 1) * 100}%`; return [el("span", {}, t), el("span", { className: "bara" }, i)]; }));
-  $("g-culori").replaceChildren(...N.CULORI.map(([c, nume, prag]) => { const da = stele >= prag, b = el("button", { type: "button", className: "culoare", disabled: !da, "aria-pressed": String(c === prog.culoare), "aria-label": da ? nume : `${nume}, de la ${cate(prag, "o stea", "stele")}`, title: da ? nume : `De la ${cate(prag, "o stea", "stele")}` }, da ? "" : String(prag)); b.style.background = c; b.addEventListener("click", () => { prog.culoare = c; salveaza(); arataMasina(); }); return b; }));
-  const b = $("g-ia"); b.disabled = are ? prog.masina === m.id : prog.bujori < m.pret;
-  b.textContent = are ? (prog.masina === m.id ? "Cu asta mergi" : "Mergi cu ea") : prog.bujori < m.pret ? `Costă ${S.formatNumar(m.pret)}, ai ${cate(prog.bujori, "un bujor", "bujori")}` : `Ia-o cu ${cate(m.pret, "un bujor", "bujori")}`;
-  Z.schimbaMasina(m.id, prog.culoare, bagaj());
-}
-const muta = (k) => { gI = (gI + k + N.MASINI.length) % N.MASINI.length; arataMasina(); };
-function inchideGaraj() { garaj = false; Z.schimbaMasina(prog.masina, prog.culoare, bagaj()); prezentare(); arata("start"); $("b-garaj").focus({ preventScroll: true }); }
-$("g-ant").addEventListener("click", () => muta(-1)); $("g-urm").addEventListener("click", () => muta(1)); $("garaj-inapoi").addEventListener("click", inchideGaraj);
-$("g-ia").addEventListener("click", () => { const m = N.MASINI[gI]; if (prog.masini.includes(m.id)) prog.masina = m.id; else if (!N.cumpara(prog, m.id)) return; else { Sunet.init(); Sunet.eveniment({ tip: "finis" }); anunta(`${m.nume} e a ta.`); } salveaza(); bord(); arataMasina(); });
-
-/* ─── Comenzi: un deget (lateral = volan, în jos = frână, atingere scurtă = claxon), pedale pe ecran sau taste ─── */
-let volanDeget = 0, franaDeget = 0, deget = null, x0 = 0, y0 = 0, xS = 0, yS = 0, tS = 0, volanT = 0, claxonT = 0; const taste = new Set(), pedale = { "p-frana": false, "p-mana": false };
-function elibereazaComenzi() { deget = null; volanDeget = franaDeget = volanT = claxonT = 0; taste.clear(); for (const k in pedale) { pedale[k] = false; $(k).classList.remove("apasat"); } }
-scena.addEventListener("pointerdown", (e) => { if (stare !== "joc" || pauza || deget !== null || e.target.closest("button")) return; e.preventDefault(); deget = e.pointerId; x0 = xS = e.clientX; y0 = yS = e.clientY; tS = performance.now(); volanDeget = franaDeget = 0; try { scena.setPointerCapture(e.pointerId); } catch { /* nu e critic */ } });
-scena.addEventListener("pointermove", (e) => {
-  if (e.pointerId !== deget) return; if (x0 === null) { x0 = e.clientX; y0 = e.clientY; }   // după repunerea pe drum, volanul pornește drept de unde e degetul
-  const cursa = Math.min(78, scena.clientWidth * 0.17); let v = (e.clientX - x0) / cursa;
-  if (Math.abs(v) > 1) { x0 = e.clientX - Math.sign(v) * cursa; v = Math.sign(v); }   // centrul se mută după deget: întoarcerea răspunde imediat
-  volanDeget = Math.sign(v) * Math.pow(Math.abs(v), 1.15);
-  if (e.clientY < y0) y0 = e.clientY; const jos = e.clientY - y0; if (jos < 36) y0 += jos * 0.03; franaDeget = S.clamp((jos - 40) / 45, 0, 1);   // alunecarea leneșă a degetului nu înseamnă frână
-});
-for (const t of ["pointerup", "pointercancel"]) scena.addEventListener(t, (e) => { Sunet.init(); if (e.pointerId !== deget) return; if (t === "pointerup" && performance.now() - tS < 230 && Math.hypot(e.clientX - xS, e.clientY - yS) < 10) claxonT = 0.12; deget = null; volanDeget = franaDeget = 0; });
-scena.addEventListener("contextmenu", (e) => e.preventDefault());
-for (const k of Object.keys(pedale)) { const b = $(k), pune = (da) => (e) => { e.preventDefault(); pedale[k] = da; b.classList.toggle("apasat", da); }; b.addEventListener("pointerdown", (e) => { pune(true)(e); try { b.setPointerCapture(e.pointerId); } catch { /* nu e critic */ } }); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, pune(false)); }
-const parte = (c) => (c === "ArrowLeft" || c === "KeyA" ? -1 : c === "ArrowRight" || c === "KeyD" ? 1 : 0), JOC = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyA", "KeyD", "KeyW", "KeyS", "Space", "KeyH"]);
-function comenzi(dt) {
-  let t = 0; for (const c of taste) t += parte(c); volanT = F.rampa(volanT, S.clamp(t, -1, 1), dt); claxonT = Math.max(0, claxonT - dt);
-  return { volan: deget !== null ? volanDeget : volanT, frana: Math.max(franaDeget, pedale["p-frana"] || taste.has("ArrowDown") || taste.has("KeyS") ? (J.fragil ? F.REGLAJ.franaBlanda : 1) : 0), mana: pedale["p-mana"] || taste.has("Space"), claxon: claxonT > 0 || taste.has("KeyH") };
-}
-document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (stare === "joc" && !pauza && JOC.has(e.code)) { e.preventDefault(); taste.add(e.code); return; }
-  if (e.code === "Escape" || e.code === "KeyP") {
-    if (!$("ecran-harta").hidden) $("harta-inapoi").click(); else if (garaj) inchideGaraj(); else if (stare === "joc" && !pauza) puneInPauza(); else if (e.code === "Escape" && scena.classList.contains("mare")) mare(false);
-  }
-  if (garaj && parte(e.code)) { e.preventDefault(); muta(parte(e.code)); }
-  if (e.code === "Enter" && !e.target.closest("button, a, summary") && !$("ecran-start").hidden) incepe();
-});
-document.addEventListener("keyup", (e) => taste.delete(e.code)); addEventListener("blur", () => taste.clear());
-$("porneste").addEventListener("click", incepe); $("din-nou").addEventListener("click", incepe); $("b-reia").addEventListener("click", () => { pauza = false; incepe(); }); $("pauza").addEventListener("click", puneInPauza);
-$("b-harta").addEventListener("click", () => deschideHarta("start")); $("final-harta").addEventListener("click", () => deschideHarta("final")); $("harta-inapoi").addEventListener("click", () => { arata(inapoi); (inapoi === "start" ? $("porneste") : $("final-harta")).focus({ preventScroll: true }); });
-$("b-garaj").addEventListener("click", () => { if (stare === "start") deschideGaraj(); }); $("urmatoarea").addEventListener("click", () => { const n = urmatoarea(); if (n) incarca(n); });
-$("b-asist").addEventListener("click", () => { prog.asist = !prog.asist; salveaza(); afisAsist(); });
-$("mare").addEventListener("click", (e) => { mare(!scena.classList.contains("mare")); e.currentTarget.blur(); });
-$("sunet").addEventListener("click", (e) => { Sunet.init(); Sunet.comuta(); e.currentTarget.blur(); });
-$("share").addEventListener("click", async () => {
-  const r = niv.zi ? bestAzi : rezultat; if (!r) return; const z = N.ZONE[niv.zona].nume;
-  const x = await GamesRO.share(SLUG, (r.stele ? r.stele.map((s) => (s ? "⭐" : "☆")).join("") + " " : "") + N.grilaShare(r), niv.zi ? `Drumul zilei, ${z}: ${S.formatNumar(r.scor)} puncte` : `${z}, „${niv.nume}”`, niv.zi || ZI); if (x === "copied") { $("share").textContent = "Copiat!"; setTimeout(() => { $("share").textContent = "Trimite"; }, 1500); }
-});
-document.addEventListener("visibilitychange", () => { if (document.hidden) { puneInPauza(); if (Sunet.ac) Sunet.ac.suspend(); } else if (Sunet.ac) Sunet.ac.resume(); });
-
-/* ─── Calitate adaptivă: dacă telefonul nu ține pasul, scade rezoluția, apoi umbrele ─── */
-const DPR = Math.min(devicePixelRatio || 1, MOBIL ? 1.6 : 2), TREPTE = [1, 0.8, 0.62, 0.5]; let treapta = 0, lent = 0, nr = 0, fara = false;
-function masoara() { if (Z) Z.marime(Math.max(2, scena.clientWidth || 640), Math.max(2, scena.clientHeight || 480), Math.max(0.6, DPR * TREPTE[treapta])); }
-function calitate(dt) { nr++; if (dt > 1 / 42) lent++; if (nr < 75) return; if (lent > 42) { if (treapta < TREPTE.length - 1) { treapta++; masoara(); } else if (!fara) { fara = true; Z.faraUmbre(); } } nr = lent = 0; }
-new ResizeObserver(masoara).observe(scena);
-
-/* ─── Bordul ─── */
-/** Ce stea urmărești acum: prima pe care încă o poți lua. */
-function tinta() {
-  for (const [t, v] of niv.stele) {
-    if (t === "bujori") { const n = Math.ceil(P.bujori * v); if (J.bujori < n) return [`${J.bujori} din ${n} bujori`]; }
-    else if (t === "curat") return J.lovituri <= v ? [v ? `Lovituri: ${J.lovituri} din ${v}` : "Fără lovituri"] : [`Lovituri: ${J.lovituri}`, 1];
-    else if (t === "oi") return J.oi ? [`Oi atinse: ${J.oi}`, 1] : ["Atenție la oi"];
-    else if (t === "stil") { if (J.stil < v) return [`Stil: ${S.formatNumar(J.stil)} din ${S.formatNumar(v)}`]; }
-    else if (t === "razant") { if (J.razant < v) return [`Depășiri razante: ${J.razant} din ${v}`]; }
-    else if (t === "frane") return [`Frâne: ${Math.round(J.tFrane)} °C`, J.tFraneMax > v];
-    else if (t === "marfa" && J.marfa >= v) return [`Marfa peste ${v}%`];
-    else if (t === "stare" && J.stare >= v) return [`Mașina peste ${v}%`];
-  }
-  return [""];
-}
-let hudV = "";
-function bordul() {
-  const t = J.t + J.penal, st = niv.stele.find(([x]) => x === "timp"), lim = st && t <= st[1] ? ["Stea sub", st[1]] : ["Limită", niv.limita], [ob, rau] = tinta(), v = Math.round(J.v * 3.6);
-  const k = [S.formatTimp(t), v, J.bujori, ob, Math.round(J.stare), Math.round(J.marfa), Math.round(J.tFrane / 5), lim[1]].join("|"); if (k !== hudV) {
-    hudV = k; $("hud-timp").textContent = S.formatTimp(t); $("hud-tinta").textContent = `${lim[0]} ${S.formatTimp(lim[1])}`; $("hud-tinta").classList.toggle("rau", lim[1] - t < 10); $("hud-viteza").textContent = v; $("hud-flori").textContent = J.bujori; $("hud-obiectiv").textContent = ob; $("hud-obiectiv").classList.toggle("rau", !!rau);
-    if (!aFostFrana && J.tFrane > 260) { aFostFrana = true; $("et-frane").hidden = $("cut-frane").hidden = false; }
-    for (const [id, x, r] of [["stare", J.stare, J.stare < 35], ["marfa", J.marfa, J.marfa < 40], ["frane", S.clamp((J.tFrane - 40) / 5.2, 0, 100), J.tFrane > 400]]) { const b = $(`bara-${id}`); b.style.width = `${x}%`; b.classList.toggle("rau", r); }
-  }
-  const pr = (s) => `${S.clamp((s - P.T.start) / (P.T.finis - P.T.start), 0, 1) * 100}%`, b = $("progres"); b.children[0].style.width = b.children[2].style.left = pr(J.s); if (fantoma) { const f = fantoma[Math.min(fantoma.length - 1, Math.floor(J.t * 5))]; if (f) $("p-fantoma").style.left = pr(f[0]); }
-}
-const LOVIT = { oaie: "Beee!", urs: "Nu hrăniți urșii!", bolovan: "Au!", masina: "Atenție!", camion: "Atenție!", caruta: "Ho, ho!" };
-function evenimente() {
-  for (const e of J.ev) {
-    Z.eveniment(e, J); Sunet.eveniment(e, J);
-    if (e.tip === "lovitura") striga(LOVIT[e.o.tip] || "Au!", 1);
-    else if (e.tip === "bujor" && e.lant % 25 === 0) striga(`${e.lant} de bujori la rând!`, 1);
-    else if (e.tip === "derapaj" && e.puncte >= 60) striga(`Derapaj +${S.formatNumar(e.puncte)}`, 1);
-    else if (e.tip === "razant") striga("La mustață! +60", 0.9);
-    else if (e.tip === "cade") striga("Cad pietre!", 0.9);
-    else if (e.tip === "reluat") { volanT = volanDeget = 0; x0 = null; striga("Înapoi pe drum: +3 s", 1.4); }
-    else if (e.tip === "finis") { striga("Ai ajuns!", 2); sfarsit(); } else if (e.tip === "esec") { striga(ESEC[J.esec][0], 2); sfarsit(); }
-    if (["parapet", "lovitura", "esec", "finis"].includes(e.tip) && MOBIL && navigator.vibrate) try { navigator.vibrate(e.forta > 4 ? 60 : 25); } catch { /* nu contează */ }
-  }
-}
-
-/* ─── Bucla ─── */
-let ultim = performance.now();
-function tick(dt) {
-  timp += dt; const sta = pauza || garaj;
-  if (tStrigat > 0 && (tStrigat -= dt) <= 0) $("strigat").classList.remove("vad");
-  if (tSfat > 0 && !pauza && (tSfat -= dt) <= 0) $("sfat").hidden = true;
-  rest += sta ? 0 : dt;
-  while (rest >= S.PAS) {
-    rest -= S.PAS;
-    if (stare === "start") { F.pas(J, P.T, F.pilot(J, P.T), S.PAS); if (J.gata) prezentare(); continue; }
-    F.pas(J, P.T, stare === "joc" ? comenzi(S.PAS) : { volan: 0, frana: 0 }, S.PAS);
-    if (stare === "joc") { if (J.t * 5 >= inreg.length) inreg.push([J.s, J.d, J.h - P.T.punct(J.s).h]); evenimente(); }
-  }
-  if (stare === "final" && $("ecran-final").hidden && $("ecran-harta").hidden && timp - tFinal > 2.4) arataFinal();
-  if (stare === "joc" && !pauza) bordul();
-  Z.cadru(J, pauza ? 0 : dt, garaj ? "garaj" : stare === "start" ? "poza" : stare === "final" ? "final" : "joc", timp);
-  Sunet.mers(J, stare === "joc" && !pauza, J.s / P.T.finis, P);
-}
-function cadru(acum) {
-  requestAnimationFrame(cadru);                       // programat întâi: o eroare într-un cadru nu oprește jocul
-  const dt = Math.max(0, (acum - ultim) / 1000); ultim = acum;
-  if (!Z || stare === "incarca" || !scena.clientWidth) return;
-  if (dt < 0.25 && stare === "joc" && !pauza) calitate(dt);   // panorama de start e mai grea decât jocul: nu ea hotărăște calitatea
-  tick(Math.min(dt, 0.05));
-}
-function faraGrafica(text) { stare = "incarca"; hudVizibil(false); arata("start"); $("start-nota").textContent = text; for (const x of ["porneste", "b-reia", "b-harta", "b-garaj", "b-asist"]) $(x).hidden = true; $("start-comenzi").textContent = ""; $("start-tinte").replaceChildren(); }
-const ceas = () => { const d = new Date(); $("clock-time").textContent = d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }); $("clock-date").textContent = d.toLocaleDateString("ro-RO"); };
-ceas(); setInterval(ceas, 15000); bord(); afisSunet();
-$("c").addEventListener("webglcontextlost", (e) => { e.preventDefault(); Z = null; if (Sunet.ac) Sunet.ac.suspend(); faraGrafica("Telefonul a oprit grafica 3D. Reîncarcă pagina ca să continui."); });
-try {
-  ({ creeazaScena: creeaza } = await import("./serpentine-scena.js?v=2"));
-  const primul = N.NIVELURI.find((n) => N.deschis(prog, n) && !prog.stele[n.id]?.[0]) || N.nivelulZilei(ZI);
-  await incarca(primul, "Serpentine"); requestAnimationFrame(cadru);
-} catch (e) { console.error(e); faraGrafica("Jocul are nevoie de grafică 3D (WebGL), iar browserul ăsta nu o are pornită. Încearcă din alt browser sau de pe telefon."); }
-</script>
-</body>
-</html>
+diff --git a/fabrica/checks.mjs b/fabrica/checks.mjs
+index 02d6c52..7b6dbbd 100644
+--- a/fabrica/checks.mjs
++++ b/fabrica/checks.mjs
+@@ -17,7 +17,7 @@ const SITE_LIVE = path.join(__dirname, '..', 'site-live');
+ 
+ // Sitemap exceptions - URLs/files to skip in validation
+ // Pagini care există dar NU intră în sitemap: melodia (pauză licențe) + jocurile noi nelistate (noindex) până le aprobă George.
+-const SITEMAP_EXCEPTIONS = ['joc/melodia.html', 'joc/serpentine.html'];
++const SITEMAP_EXCEPTIONS = ['joc/melodia.html'];
+ 
+ let errors = [];
+ 
+diff --git a/site-live/index.html b/site-live/index.html
+index ee1d485..c5879dc 100644
+--- a/site-live/index.html
++++ b/site-live/index.html
+@@ -141,6 +141,10 @@ body{
+ .clasic svg{width:34px;height:34px}
+ .clasic:hover{border-color:var(--amber);color:var(--amber);box-shadow:var(--glow-amber);transform:translateY(-2px)}
+ 
++.clasic.lat{grid-column:1/-1;grid-template-columns:auto auto;justify-content:center;justify-items:start;gap:4px 18px;padding:18px 20px}
++.clasic.lat svg{grid-row:span 2}
++.clasic.lat small{font-size:14px;font-weight:400;line-height:1.4;text-align:left;text-transform:none;letter-spacing:0;color:var(--text-dim)}
++
+ /* Rândul de jos: în pregătire · recomandat · noutăți */
+ .randul-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:36px} /* auto-fit: fără reclamă, panourile rămase se lățesc */
+ .panou{padding:22px;border:1px solid rgba(0,229,255,.16);border-radius:var(--radius-panel);background:rgba(10,14,28,.7)}
+@@ -318,6 +322,7 @@ body{
+         <p>Fără provocare zilnică — joacă oricât.</p>
+       </div>
+       <div class="clasice">
++        <a class="clasic lat" href="/joc/serpentine" data-play="serpentine"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 22 L16 7 L23 16 L29 10 L43 26" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M14 22 H31 C39 22 39 31 31 31 H17 C9 31 9 41 17 41 H40" fill="none" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="31" r="3.2" fill="#ff2e88"/><circle cx="38" cy="8" r="2.4" fill="#39ff88"/></svg><span>Serpentine</span><small>Condus 3D pe șase drumuri de munte din România. Nou.</small></a>
+         <a class="clasic" href="/joc/blocuri" data-play="blocuri"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="16" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="28" y="26" width="10" height="10" fill="none" stroke="#ff2e88" stroke-width="2.5"/></svg>Blocuri</a>
+         <a class="clasic" href="/joc/aripi" data-play="aripi"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 30 L23 13 L27 22 L39 17 L30 30 L36 34 L19 39 Z" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="23" cy="20" r="2" fill="#39ff88"/></svg>Aripi</a>
+         <a class="clasic" href="/joc/sania" data-play="sania"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 18 L44 36" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M12 22 L34 32" stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"/><path d="M10 26 L33 36.5 C36 38 38 36.5 38.5 34.5" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 25 L16 29M28 30 L27 34" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="18" r="3" fill="#ff2e88"/><circle cx="38" cy="11" r="2.2" fill="#39ff88"/></svg>Sania</a>
+@@ -348,6 +353,7 @@ body{
+       <div class="panou">
+         <h2>Noutăți</h2>
+         <ul>
++          <li><span class="data">dec 2026</span><a href="/joc/serpentine">Serpentine</a>: cobori cu mașina șase drumuri de munte, de la Transfăgărășan la Transbucegi. 18 etape, cu oi, urși, ceață și polei.</li>
+           <li><span class="data">dec 2026</span><a href="/joc/hora">Hora</a>: hora satului, noaptea, în jurul focului. Bate pasul pe ritm cu un deget, adu oameni în horă și instrumente în taraf.</li>
+           <li><span class="data">dec 2026</span><a href="/joc/margele">Mărgele</a>: un șirag de mărgele se rostogolește prin Sighișoara, Sarmizegetusa, București și alte locuri din țară. Potrivește câte trei.</li>
+           <li><span class="data">oct 2026</span><a href="/joc/vitraliu">Vitraliul</a>: rotești bucăți de sticlă colorată până când lumina din rozetă aprinde toată fereastra.</li>
+diff --git a/site-live/joc/serpentine.html b/site-live/joc/serpentine.html
+index 03345f9..abf6a2c 100644
+--- a/site-live/joc/serpentine.html
++++ b/site-live/joc/serpentine.html
+@@ -4,7 +4,6 @@
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>Serpentine — GAMES.ro</title>
+-<meta name="robots" content="noindex">
+ <meta name="description" content="Serpentine: 18 etape pe șase drumuri de munte din România, cu fizică adevărată: frâne care se încing, vânt, ploaie, polei, oi și pietre. 3D în browser, cu un singur deget.">
+ <link rel="canonical" href="https://games.ro/joc/serpentine">
+ <meta property="og:title" content="Serpentine — GAMES.ro">
+diff --git a/site-live/sitemap.xml b/site-live/sitemap.xml
+index a9c3f08..7f8dd47 100644
+--- a/site-live/sitemap.xml
++++ b/site-live/sitemap.xml
+@@ -116,6 +116,10 @@
+     <loc>https://games.ro/joc/scara</loc>
+     <lastmod>2026-10-17</lastmod>
+   </url>
++  <url>
++    <loc>https://games.ro/joc/serpentine</loc>
++    <lastmod>2026-12-23</lastmod>
++  </url>
+   <url>
+     <loc>https://games.ro/joc/snake</loc>
+     <lastmod>2026-08-08</lastmod>

@@ -1,147 +1,79 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://games.ro/</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/index</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/despre</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/termeni</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/contact</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/cookies</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/confidentialitate</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/stiri</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/recomandat</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/recomandat/cele-mai-bune-casti-gaming</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/recomandat/cele-mai-bune-tastaturi-gaming</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/recomandat/incarcatoare-gaming-setup</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/2048</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/aripi</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/blocuri</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/categoria</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/chess</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/conexiuni-ro</loc>
-    <lastmod>2026-09-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/coroane</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/cuvantul-zilei</loc>
-    <lastmod>2026-08-27</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/geo-ro</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/headline-sau-fake</loc>
-    <lastmod>2026-09-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/hora</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/iq-test</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/margele</loc>
-    <lastmod>2026-12-10</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/minesweeper</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/pretul-corect</loc>
-    <lastmod>2026-09-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/sania</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/scara</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/snake</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/stack-tower</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/sudoku</loc>
-    <lastmod>2026-08-08</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/traseu</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/type-racer-ro</loc>
-    <lastmod>2026-09-17</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/vitraliu</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://games.ro/joc/zi-si-noapte</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-</urlset>
+commit 0c7f2167381c8e11f5c35ddbccae346b8e629d1f
+Author: buhnici <121121339+buhnici@users.noreply.github.com>
+Date:   Wed Dec 23 10:06:32 2026 +0200
+
+    v52: Serpentine LISTAT — scos noindex, în sitemap, pe homepage (rând întreg în Clasice arcade + știre la Noutăți)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+diff --git a/fabrica/checks.mjs b/fabrica/checks.mjs
+index 02d6c52..7b6dbbd 100644
+--- a/fabrica/checks.mjs
++++ b/fabrica/checks.mjs
+@@ -17,7 +17,7 @@ const SITE_LIVE = path.join(__dirname, '..', 'site-live');
+ 
+ // Sitemap exceptions - URLs/files to skip in validation
+ // Pagini care există dar NU intră în sitemap: melodia (pauză licențe) + jocurile noi nelistate (noindex) până le aprobă George.
+-const SITEMAP_EXCEPTIONS = ['joc/melodia.html', 'joc/serpentine.html'];
++const SITEMAP_EXCEPTIONS = ['joc/melodia.html'];
+ 
+ let errors = [];
+ 
+diff --git a/site-live/index.html b/site-live/index.html
+index ee1d485..c5879dc 100644
+--- a/site-live/index.html
++++ b/site-live/index.html
+@@ -141,6 +141,10 @@ body{
+ .clasic svg{width:34px;height:34px}
+ .clasic:hover{border-color:var(--amber);color:var(--amber);box-shadow:var(--glow-amber);transform:translateY(-2px)}
+ 
++.clasic.lat{grid-column:1/-1;grid-template-columns:auto auto;justify-content:center;justify-items:start;gap:4px 18px;padding:18px 20px}
++.clasic.lat svg{grid-row:span 2}
++.clasic.lat small{font-size:14px;font-weight:400;line-height:1.4;text-align:left;text-transform:none;letter-spacing:0;color:var(--text-dim)}
++
+ /* Rândul de jos: în pregătire · recomandat · noutăți */
+ .randul-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:36px} /* auto-fit: fără reclamă, panourile rămase se lățesc */
+ .panou{padding:22px;border:1px solid rgba(0,229,255,.16);border-radius:var(--radius-panel);background:rgba(10,14,28,.7)}
+@@ -318,6 +322,7 @@ body{
+         <p>Fără provocare zilnică — joacă oricât.</p>
+       </div>
+       <div class="clasice">
++        <a class="clasic lat" href="/joc/serpentine" data-play="serpentine"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 22 L16 7 L23 16 L29 10 L43 26" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M14 22 H31 C39 22 39 31 31 31 H17 C9 31 9 41 17 41 H40" fill="none" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="31" r="3.2" fill="#ff2e88"/><circle cx="38" cy="8" r="2.4" fill="#39ff88"/></svg><span>Serpentine</span><small>Condus 3D pe șase drumuri de munte din România. Nou.</small></a>
+         <a class="clasic" href="/joc/blocuri" data-play="blocuri"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="16" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="28" y="26" width="10" height="10" fill="none" stroke="#ff2e88" stroke-width="2.5"/></svg>Blocuri</a>
+         <a class="clasic" href="/joc/aripi" data-play="aripi"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 30 L23 13 L27 22 L39 17 L30 30 L36 34 L19 39 Z" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="23" cy="20" r="2" fill="#39ff88"/></svg>Aripi</a>
+         <a class="clasic" href="/joc/sania" data-play="sania"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 18 L44 36" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M12 22 L34 32" stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"/><path d="M10 26 L33 36.5 C36 38 38 36.5 38.5 34.5" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 25 L16 29M28 30 L27 34" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="18" r="3" fill="#ff2e88"/><circle cx="38" cy="11" r="2.2" fill="#39ff88"/></svg>Sania</a>
+@@ -348,6 +353,7 @@ body{
+       <div class="panou">
+         <h2>Noutăți</h2>
+         <ul>
++          <li><span class="data">dec 2026</span><a href="/joc/serpentine">Serpentine</a>: cobori cu mașina șase drumuri de munte, de la Transfăgărășan la Transbucegi. 18 etape, cu oi, urși, ceață și polei.</li>
+           <li><span class="data">dec 2026</span><a href="/joc/hora">Hora</a>: hora satului, noaptea, în jurul focului. Bate pasul pe ritm cu un deget, adu oameni în horă și instrumente în taraf.</li>
+           <li><span class="data">dec 2026</span><a href="/joc/margele">Mărgele</a>: un șirag de mărgele se rostogolește prin Sighișoara, Sarmizegetusa, București și alte locuri din țară. Potrivește câte trei.</li>
+           <li><span class="data">oct 2026</span><a href="/joc/vitraliu">Vitraliul</a>: rotești bucăți de sticlă colorată până când lumina din rozetă aprinde toată fereastra.</li>
+diff --git a/site-live/joc/serpentine.html b/site-live/joc/serpentine.html
+index 03345f9..abf6a2c 100644
+--- a/site-live/joc/serpentine.html
++++ b/site-live/joc/serpentine.html
+@@ -4,7 +4,6 @@
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>Serpentine — GAMES.ro</title>
+-<meta name="robots" content="noindex">
+ <meta name="description" content="Serpentine: 18 etape pe șase drumuri de munte din România, cu fizică adevărată: frâne care se încing, vânt, ploaie, polei, oi și pietre. 3D în browser, cu un singur deget.">
+ <link rel="canonical" href="https://games.ro/joc/serpentine">
+ <meta property="og:title" content="Serpentine — GAMES.ro">
+diff --git a/site-live/sitemap.xml b/site-live/sitemap.xml
+index a9c3f08..7f8dd47 100644
+--- a/site-live/sitemap.xml
++++ b/site-live/sitemap.xml
+@@ -116,6 +116,10 @@
+     <loc>https://games.ro/joc/scara</loc>
+     <lastmod>2026-10-17</lastmod>
+   </url>
++  <url>
++    <loc>https://games.ro/joc/serpentine</loc>
++    <lastmod>2026-12-23</lastmod>
++  </url>
+   <url>
+     <loc>https://games.ro/joc/snake</loc>
+     <lastmod>2026-08-08</lastmod>
