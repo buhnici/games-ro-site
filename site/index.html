@@ -1,79 +1,457 @@
-commit 0c7f2167381c8e11f5c35ddbccae346b8e629d1f
-Author: buhnici <121121339+buhnici@users.noreply.github.com>
-Date:   Wed Dec 23 10:06:32 2026 +0200
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAMES.ro — Jocuri românești zilnice</title>
+<meta name="description" content="Șase provocări românești noi în fiecare zi: Cuvântul Zilei, GeoRo, Prețul Corect, Headline sau Fake?, Conexiuni RO și Type Racer RO. Plus clasice arcade. Gratuit, în browser, fără instalare.">
+<link rel="canonical" href="https://games.ro/">
+<meta property="og:title" content="GAMES.ro — Jocuri românești zilnice">
+<meta property="og:description" content="Provocări zilnice românești, gratuite, direct în browser. Streak-ul tău începe azi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://games.ro/">
+<meta property="og:locale" content="ro_RO">
+<meta name="theme-color" content="#05060f">
+<link rel="stylesheet" href="/tokens.css">
+<style>
+/* ==== homepage v2 (23.09.2026) — stiluri de pagină peste tokens.css (legea e acolo) ====
+   Ierarhie: UN singur element luminos (jocul următor), restul liniștit; glow doar la hover.
+   Titluri: --font-display; text: --font-body; mono doar pentru etichete și cifre. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font-body);color:var(--text);
+  background:linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-mid) 100%);
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+.pagina{max-width:1180px;margin:0 auto;padding:20px 20px 36px}
+:focus-visible{outline:2px solid var(--neon-cyan);outline-offset:3px}
 
-    v52: Serpentine LISTAT — scos noindex, în sitemap, pe homepage (rând întreg în Clasice arcade + știre la Noutăți)
-    
-    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+/* Antet */
+.antet{display:flex;align-items:center;gap:28px;padding:4px 0 22px}
+.logo{
+  font-family:var(--font-mono);font-weight:700;font-size:1.35rem;letter-spacing:var(--tracking-display);
+  color:var(--text);text-shadow:var(--chromatic),var(--text-glow-cyan);text-decoration:none;white-space:nowrap;
+}
+.logo span{color:var(--neon-magenta);text-shadow:var(--text-glow-magenta)}
+.meniu{display:flex;gap:24px;flex:1}
+.meniu a{
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--text-dim);text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;white-space:nowrap;
+}
+.meniu a:hover{color:var(--text);border-bottom-color:var(--neon-cyan)}
+.cipuri{display:flex;gap:8px}
+.cip{
+  display:flex;align-items:baseline;gap:8px;padding:7px 12px;border:1px solid rgba(0,229,255,.25);
+  border-radius:999px;font-family:var(--font-mono);font-size:.75rem;white-space:nowrap;
+}
+.cip span{color:var(--text-dim);letter-spacing:.14em;text-transform:uppercase;font-size:.62rem}
+.cip b{color:var(--text)}
+.cip b.hot{color:var(--neon-magenta);text-shadow:var(--text-glow-magenta)}
 
-diff --git a/fabrica/checks.mjs b/fabrica/checks.mjs
-index 02d6c52..7b6dbbd 100644
---- a/fabrica/checks.mjs
-+++ b/fabrica/checks.mjs
-@@ -17,7 +17,7 @@ const SITE_LIVE = path.join(__dirname, '..', 'site-live');
- 
- // Sitemap exceptions - URLs/files to skip in validation
- // Pagini care există dar NU intră în sitemap: melodia (pauză licențe) + jocurile noi nelistate (noindex) până le aprobă George.
--const SITEMAP_EXCEPTIONS = ['joc/melodia.html', 'joc/serpentine.html'];
-+const SITEMAP_EXCEPTIONS = ['joc/melodia.html'];
- 
- let errors = [];
- 
-diff --git a/site-live/index.html b/site-live/index.html
-index ee1d485..c5879dc 100644
---- a/site-live/index.html
-+++ b/site-live/index.html
-@@ -141,6 +141,10 @@ body{
- .clasic svg{width:34px;height:34px}
- .clasic:hover{border-color:var(--amber);color:var(--amber);box-shadow:var(--glow-amber);transform:translateY(-2px)}
- 
-+.clasic.lat{grid-column:1/-1;grid-template-columns:auto auto;justify-content:center;justify-items:start;gap:4px 18px;padding:18px 20px}
-+.clasic.lat svg{grid-row:span 2}
-+.clasic.lat small{font-size:14px;font-weight:400;line-height:1.4;text-align:left;text-transform:none;letter-spacing:0;color:var(--text-dim)}
-+
- /* Rândul de jos: în pregătire · recomandat · noutăți */
- .randul-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:36px} /* auto-fit: fără reclamă, panourile rămase se lățesc */
- .panou{padding:22px;border:1px solid rgba(0,229,255,.16);border-radius:var(--radius-panel);background:rgba(10,14,28,.7)}
-@@ -318,6 +322,7 @@ body{
-         <p>Fără provocare zilnică — joacă oricât.</p>
-       </div>
-       <div class="clasice">
-+        <a class="clasic lat" href="/joc/serpentine" data-play="serpentine"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 22 L16 7 L23 16 L29 10 L43 26" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M14 22 H31 C39 22 39 31 31 31 H17 C9 31 9 41 17 41 H40" fill="none" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="31" r="3.2" fill="#ff2e88"/><circle cx="38" cy="8" r="2.4" fill="#39ff88"/></svg><span>Serpentine</span><small>Condus 3D pe șase drumuri de munte din România. Nou.</small></a>
-         <a class="clasic" href="/joc/blocuri" data-play="blocuri"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="16" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="28" y="26" width="10" height="10" fill="none" stroke="#ff2e88" stroke-width="2.5"/></svg>Blocuri</a>
-         <a class="clasic" href="/joc/aripi" data-play="aripi"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 30 L23 13 L27 22 L39 17 L30 30 L36 34 L19 39 Z" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="23" cy="20" r="2" fill="#39ff88"/></svg>Aripi</a>
-         <a class="clasic" href="/joc/sania" data-play="sania"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 18 L44 36" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M12 22 L34 32" stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"/><path d="M10 26 L33 36.5 C36 38 38 36.5 38.5 34.5" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 25 L16 29M28 30 L27 34" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="18" r="3" fill="#ff2e88"/><circle cx="38" cy="11" r="2.2" fill="#39ff88"/></svg>Sania</a>
-@@ -348,6 +353,7 @@ body{
-       <div class="panou">
-         <h2>Noutăți</h2>
-         <ul>
-+          <li><span class="data">dec 2026</span><a href="/joc/serpentine">Serpentine</a>: cobori cu mașina șase drumuri de munte, de la Transfăgărășan la Transbucegi. 18 etape, cu oi, urși, ceață și polei.</li>
-           <li><span class="data">dec 2026</span><a href="/joc/hora">Hora</a>: hora satului, noaptea, în jurul focului. Bate pasul pe ritm cu un deget, adu oameni în horă și instrumente în taraf.</li>
-           <li><span class="data">dec 2026</span><a href="/joc/margele">Mărgele</a>: un șirag de mărgele se rostogolește prin Sighișoara, Sarmizegetusa, București și alte locuri din țară. Potrivește câte trei.</li>
-           <li><span class="data">oct 2026</span><a href="/joc/vitraliu">Vitraliul</a>: rotești bucăți de sticlă colorată până când lumina din rozetă aprinde toată fereastra.</li>
-diff --git a/site-live/joc/serpentine.html b/site-live/joc/serpentine.html
-index 03345f9..abf6a2c 100644
---- a/site-live/joc/serpentine.html
-+++ b/site-live/joc/serpentine.html
-@@ -4,7 +4,6 @@
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
- <title>Serpentine — GAMES.ro</title>
--<meta name="robots" content="noindex">
- <meta name="description" content="Serpentine: 18 etape pe șase drumuri de munte din România, cu fizică adevărată: frâne care se încing, vânt, ploaie, polei, oi și pietre. 3D în browser, cu un singur deget.">
- <link rel="canonical" href="https://games.ro/joc/serpentine">
- <meta property="og:title" content="Serpentine — GAMES.ro">
-diff --git a/site-live/sitemap.xml b/site-live/sitemap.xml
-index a9c3f08..7f8dd47 100644
---- a/site-live/sitemap.xml
-+++ b/site-live/sitemap.xml
-@@ -116,6 +116,10 @@
-     <loc>https://games.ro/joc/scara</loc>
-     <lastmod>2026-10-17</lastmod>
-   </url>
-+  <url>
-+    <loc>https://games.ro/joc/serpentine</loc>
-+    <lastmod>2026-12-23</lastmod>
-+  </url>
-   <url>
-     <loc>https://games.ro/joc/snake</loc>
-     <lastmod>2026-08-08</lastmod>
+/* Erou: provocările zilei + jocul următor */
+.erou{
+  position:relative;overflow:hidden;display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center;
+  padding:48px 44px;margin-bottom:44px;border:1px solid rgba(0,229,255,.22);border-radius:18px;
+  background:
+    radial-gradient(110% 90% at 88% -12%,rgba(255,46,136,.20),transparent 55%),
+    radial-gradient(90% 80% at 0% 112%,rgba(0,229,255,.16),transparent 60%),
+    var(--bg-panel-solid);
+}
+.erou::after{ /* podeaua-grilă în perspectivă */
+  content:"";position:absolute;left:-40%;right:-40%;bottom:-52%;height:92%;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,229,255,.30) 0 1px,transparent 1px 56px),
+    repeating-linear-gradient(0deg,rgba(255,46,136,.24) 0 1px,transparent 1px 40px);
+  transform:perspective(380px) rotateX(64deg);transform-origin:50% 0;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 35%,#000 75%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 35%,#000 75%,transparent 100%);
+}
+.erou > *{position:relative;z-index:1}
+.kicker{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:14px}
+.erou h1{
+  font-family:var(--font-display);font-weight:800;font-size:clamp(2.4rem,5.4vw,4.1rem);line-height:.98;
+  letter-spacing:.02em;text-transform:uppercase;text-shadow:var(--chromatic),0 0 26px rgba(0,229,255,.35);margin-bottom:18px;
+}
+.lead{font-size:1.06rem;line-height:1.55;color:var(--text-dim);max-width:30em;margin-bottom:26px}
+.progres{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.progres-bara{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(100%,240px)}
+.progres-bara i{height:8px;border-radius:2px;background:rgba(154,163,192,.22)}
+.progres-bara i.on{background:var(--live);box-shadow:0 0 8px rgba(57,255,136,.55)}
+.progres-text{font-family:var(--font-mono);font-size:.8rem;color:var(--text-dim)}
+.progres-text b{color:var(--text)}
+
+.urmator{
+  display:grid;gap:14px;padding:26px;border-radius:14px;text-decoration:none;color:var(--text);
+  background:linear-gradient(180deg,rgba(8,11,24,.84),rgba(8,11,24,.96));
+  border:1px solid rgba(255,179,0,.6);box-shadow:var(--glow-amber);
+  transition:transform var(--speed-hover) var(--ease-arcade);
+}
+.urmator:hover{transform:translateY(-3px)}
+.eticheta{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+.urmator-cap{display:flex;align-items:center;gap:18px}
+.urmator-icon{
+  flex:none;width:72px;height:72px;display:grid;place-items:center;border-radius:16px;
+  background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.22);
+}
+.urmator-icon svg{width:46px;height:46px}
+.urmator-titlu{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,2.6vw,1.95rem);letter-spacing:.03em;text-transform:uppercase;line-height:1.05}
+.urmator-desc{color:var(--text-dim);line-height:1.5}
+.urmator .btn-joaca{justify-self:start;padding:13px 26px;font-size:.95rem;font-weight:800;margin-top:4px}
+
+/* Secțiuni */
+.sectiune{margin-bottom:44px;scroll-margin-top:16px}
+.sectiune-cap{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sectiune-cap h2{font-family:var(--font-display);font-weight:800;font-size:1.35rem;letter-spacing:.06em;text-transform:uppercase}
+.sectiune-cap p{font-size:.9rem;color:var(--text-dim)}
+
+/* Jocurile zilei */
+.jocuri{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.joc{
+  display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:16px;padding:18px 18px 18px 16px;
+  background:var(--bg-cabinet);border:1px solid rgba(0,229,255,.22);border-radius:var(--radius-cabinet);
+  text-decoration:none;color:var(--text);
+  transition:transform var(--speed-hover) var(--ease-arcade),border-color var(--speed-hover) ease,box-shadow var(--speed-hover) ease;
+}
+.joc:hover{transform:translateY(-2px);border-color:var(--neon-cyan);box-shadow:var(--glow-cyan)}
+.joc-icon{
+  width:60px;height:60px;display:grid;place-items:center;border-radius:12px;
+  background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.16);
+}
+.joc-icon svg{width:38px;height:38px}
+.joc-titlu{display:block;font-family:var(--font-display);font-weight:800;font-size:1.12rem;letter-spacing:.04em;text-transform:uppercase}
+.joc-desc{display:block;font-size:.88rem;color:var(--text-dim);line-height:1.45;margin-top:4px}
+.joc-meta{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--neon-magenta);margin-top:6px}
+.joc-meta:empty{display:none}
+.stare{
+  align-self:start;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px;border:1px solid rgba(0,229,255,.28);color:var(--text-dim);white-space:nowrap;
+}
+.stare:empty{display:none}
+.stare.jucat{border-color:rgba(57,255,136,.6);color:var(--live)}
+
+/* Clasice */
+.clasice{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.clasic{
+  display:grid;justify-items:center;align-content:center;gap:10px;padding:18px 6px;min-height:104px;
+  border:1px solid rgba(0,229,255,.16);border-radius:var(--radius-cabinet);background:rgba(8,11,24,.7);
+  text-decoration:none;color:var(--text);text-align:center;
+  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
+  transition:border-color var(--speed-hover) ease,color var(--speed-hover) ease,box-shadow var(--speed-hover) ease,transform var(--speed-hover) var(--ease-arcade);
+}
+.clasic svg{width:34px;height:34px}
+.clasic:hover{border-color:var(--amber);color:var(--amber);box-shadow:var(--glow-amber);transform:translateY(-2px)}
+
+.clasic.lat{grid-column:1/-1;grid-template-columns:auto auto;justify-content:center;justify-items:start;gap:4px 18px;padding:18px 20px}
+.clasic.lat svg{grid-row:span 2}
+.clasic.lat small{font-size:14px;font-weight:400;line-height:1.4;text-align:left;text-transform:none;letter-spacing:0;color:var(--text-dim)}
+
+/* Rândul de jos: în pregătire · recomandat · noutăți */
+.randul-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:36px} /* auto-fit: fără reclamă, panourile rămase se lățesc */
+.panou{padding:22px;border:1px solid rgba(0,229,255,.16);border-radius:var(--radius-panel);background:rgba(10,14,28,.7)}
+.panou h2{font-family:var(--font-mono);font-size:.7rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:14px}
+.panou ul{list-style:none;display:grid;gap:14px}
+.panou li{font-size:.9rem;line-height:1.5;color:var(--text-dim)}
+.panou li b{color:var(--text);font-weight:600}
+.panou li .data{display:block;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
+.panou a{color:var(--neon-cyan);text-decoration:none}
+.panou a:hover{color:var(--amber)}
+.panou--reclama{border-color:rgba(255,179,0,.35)}
+.panou--reclama:has(.slot-reclama:empty){display:none}
+
+/* Ticker */
+.ticker{
+  overflow:hidden;padding:12px 0;margin-bottom:20px;
+  border-top:1px solid rgba(0,229,255,.16);border-bottom:1px solid rgba(0,229,255,.16);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.ticker-scroll{display:flex;width:max-content;animation:gro-ticker var(--speed-ticker) linear infinite}
+.ticker-content{font-family:var(--font-mono);font-size:.72rem;color:var(--text-dim);letter-spacing:.06em;white-space:nowrap;padding-right:48px}
+
+/* Subsol */
+.subsol{text-align:center;font-family:var(--font-mono);font-size:.7rem;color:var(--text-dim);line-height:2}
+.subsol a{color:var(--neon-cyan);text-decoration:none}
+.subsol a:hover{color:var(--amber)}
+
+/* Responsive */
+@media (max-width:1060px){
+  .jocuri{grid-template-columns:repeat(2,1fr)}
+  .clasice{grid-template-columns:repeat(6,1fr)}
+}
+@media (max-width:760px){
+  .antet{flex-wrap:wrap;gap:12px 16px;padding-bottom:18px}
+  .meniu{order:3;flex-basis:100%;gap:20px;overflow-x:auto;scrollbar-width:none}
+  .cipuri{margin-left:auto}
+  .erou{grid-template-columns:1fr;gap:26px;padding:30px 20px;margin-bottom:36px}
+  .jocuri{grid-template-columns:1fr}
+  .joc{padding:14px 14px 14px 12px;grid-template-columns:52px 1fr auto;gap:14px}
+  .joc-icon{width:52px;height:52px}
+  .joc-icon svg{width:32px;height:32px}
+}
+@media (max-width:600px){
+  .pagina{padding:14px 16px 28px}
+  .clasice{grid-template-columns:repeat(3,1fr)}
+  .cip{padding:6px 10px;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ticker-scroll{animation:none}
+  .joc,.urmator,.clasic{transition:none}
+}
+</style>
+<script defer src="/consimtamant.js"></script></head>
+<body class="scanlines crt-vignette">
+<div class="pagina">
+
+  <header class="antet">
+    <a class="logo" href="/">GAMES<span>.ro</span></a>
+    <nav class="meniu" aria-label="Meniu">
+      <a href="#jocuri">Jocuri</a>
+      <a href="#clasice">Clasice</a>
+      <a href="/despre">Despre</a>
+      <a href="/recomandat">Recomandat</a>
+    </nav>
+    <div class="cipuri">
+      <div class="cip"><span>Streak</span><b class="hot" id="stat-streak">–</b></div>
+      <div class="cip"><span>Azi</span><b id="stat-azi">–</b></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="erou" aria-labelledby="titlu-erou">
+      <div>
+        <p class="kicker" id="kicker">Azi pe GAMES.ro</p>
+        <h1 id="titlu-erou">Provocările zilei</h1>
+        <p class="lead">Șase jocuri românești noi în fiecare zi: cuvinte, hărți, prețuri, știri. Gratuit, direct în browser, fără cont.</p>
+        <div class="progres">
+          <div class="progres-bara" id="progres-bara" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="progres-text"><b id="progres-nr">0 din 6</b> jucate azi</span>
+        </div>
+      </div>
+      <a class="urmator" id="urmator" href="/joc/cuvantul-zilei" data-play="cuvantul-zilei">
+        <span class="eticheta" id="urmator-eticheta">Începe cu</span>
+        <span class="urmator-cap">
+          <span class="urmator-icon" id="urmator-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="13" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="22" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="31" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="40" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="4" y="28" width="7" height="7" rx="1" fill="#39ff88" stroke="#39ff88" stroke-width="2"/><rect x="13" y="28" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="22" y="28" width="7" height="7" rx="1" fill="#ffb300" stroke="#ffb300" stroke-width="2"/><rect x="31" y="28" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="40" y="28" width="7" height="7" rx="1" fill="#39ff88" stroke="#39ff88" stroke-width="2"/></svg></span>
+          <span class="urmator-titlu" id="urmator-titlu">Cuvântul Zilei</span>
+        </span>
+        <span class="urmator-desc" id="urmator-desc">Ghicește cuvântul de 5 litere în 6 încercări.</span>
+        <span class="btn-joaca" id="urmator-btn">Joacă acum</span>
+      </a>
+    </section>
+
+    <section class="sectiune" id="jocuri" aria-labelledby="titlu-jocuri">
+      <div class="sectiune-cap">
+        <h2 id="titlu-jocuri">Jocurile zilei</h2>
+        <p>Se schimbă la miezul nopții, ora României.</p>
+      </div>
+      <div class="jocuri">
+        <a class="joc" href="/joc/cuvantul-zilei" data-play="cuvantul-zilei">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="13" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="22" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="31" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="40" y="12" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="4" y="28" width="7" height="7" rx="1" fill="#39ff88" stroke="#39ff88" stroke-width="2"/><rect x="13" y="28" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="22" y="28" width="7" height="7" rx="1" fill="#ffb300" stroke="#ffb300" stroke-width="2"/><rect x="31" y="28" width="7" height="7" rx="1" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="40" y="28" width="7" height="7" rx="1" fill="#39ff88" stroke="#39ff88" stroke-width="2"/></svg></span>
+          <span><span class="joc-titlu">Cuvântul Zilei</span><span class="joc-desc">Ghicește cuvântul de 5 litere în 6 încercări.</span><span class="joc-meta" data-streak="cuvantul-zilei"></span></span>
+          <span class="stare" data-stare="cuvantul-zilei"></span>
+        </a>
+        <a class="joc" href="/joc/geo-ro" data-play="geo-ro">
+          <span class="joc-icon"><svg viewBox="4 3 52 55" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polygon points="10,7 18,7 22,12 28,10 34,12 38,18 44,16 48,24 46,32 52,40 48,48 42,52 36,54 30,52 26,46 20,48 14,44 10,36 8,28 12,20" fill="rgba(0,229,255,.08)" stroke="#00e5ff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="36" cy="40" r="3.2" fill="#ffb300"/></svg></span>
+          <span><span class="joc-titlu">GeoRo</span><span class="joc-desc">Găsește locul zilei pe harta României.</span><span class="joc-meta" data-streak="geo-ro"></span></span>
+          <span class="stare" data-stare="geo-ro"></span>
+        </a>
+        <a class="joc" href="/joc/pretul-corect" data-play="pretul-corect">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="20" width="32" height="20" rx="2" fill="none" stroke="#ffb300" stroke-width="2"/><rect x="12" y="24" width="6" height="12" fill="none" stroke="#ffb300" stroke-width="2"/><rect x="20" y="24" width="6" height="12" fill="none" stroke="#ffb300" stroke-width="2"/><rect x="28" y="24" width="6" height="12" fill="none" stroke="#ffb300" stroke-width="2"/><circle cx="34" cy="30" r="2" fill="#39ff88"/></svg></span>
+          <span><span class="joc-titlu">Prețul Corect</span><span class="joc-desc">Ghicește prețuri reale din România.</span><span class="joc-meta" data-streak="pretul-corect"></span></span>
+          <span class="stare" data-stare="pretul-corect"></span>
+        </a>
+        <a class="joc" href="/joc/headline-sau-fake" data-play="headline-sau-fake">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="40" height="40" rx="4" fill="none" stroke="#00e5ff" stroke-width="2"/><line x1="4" y1="16" x2="44" y2="16" stroke="#00e5ff" stroke-width="1"/><line x1="4" y1="32" x2="44" y2="32" stroke="#00e5ff" stroke-width="1"/><line x1="16" y1="4" x2="16" y2="44" stroke="#00e5ff" stroke-width="1"/><line x1="32" y1="4" x2="32" y2="44" stroke="#00e5ff" stroke-width="1"/><circle cx="16" cy="16" r="2.5" fill="#39ff88"/><circle cx="32" cy="32" r="2.5" fill="#ff2e88"/></svg></span>
+          <span><span class="joc-titlu">Headline sau Fake?</span><span class="joc-desc">Știrea e reală sau inventată? Ai instinct?</span><span class="joc-meta" data-streak="headline-sau-fake"></span></span>
+          <span class="stare" data-stare="headline-sau-fake"></span>
+        </a>
+        <a class="joc" href="/joc/conexiuni-ro" data-play="conexiuni-ro">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="#00e5ff" stroke-width="2"/><circle cx="17" cy="17" r="3.5" fill="#39ff88"/><circle cx="31" cy="17" r="3.5" fill="#ff2e88"/><circle cx="17" cy="31" r="3.5" fill="#00e5ff"/><circle cx="31" cy="31" r="3.5" fill="#ffb300"/></svg></span>
+          <span><span class="joc-titlu">Conexiuni RO</span><span class="joc-desc">16 cuvinte, 4 grupuri. Găsește legăturile.</span><span class="joc-meta" data-streak="conexiuni-ro"></span></span>
+          <span class="stare" data-stare="conexiuni-ro"></span>
+        </a>
+        <a class="joc" href="/joc/type-racer-ro" data-play="type-racer-ro">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="14" width="40" height="20" rx="3" fill="none" stroke="#00e5ff" stroke-width="2"/><rect x="8" y="18" width="4" height="4" fill="#00e5ff"/><rect x="14" y="18" width="4" height="4" fill="#00e5ff"/><rect x="20" y="18" width="4" height="4" fill="#39ff88"/><rect x="26" y="18" width="4" height="4" fill="#00e5ff"/><rect x="32" y="18" width="4" height="4" fill="#00e5ff"/><rect x="12" y="26" width="24" height="4" rx="1" fill="#ffb300"/></svg></span>
+          <span><span class="joc-titlu">Type Racer RO</span><span class="joc-desc">Tastează textul zilei cât mai repede.</span><span class="joc-meta" data-streak="type-racer-ro"></span></span>
+          <span class="stare" data-stare="type-racer-ro"></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="sectiune" id="puzzle-uri" aria-labelledby="titlu-puzzle-uri">
+      <div class="sectiune-cap">
+        <h2 id="titlu-puzzle-uri">Mai multe puzzle-uri zilnice</h2>
+        <p>Logică și cuvinte, câte unul nou în fiecare zi.</p>
+      </div>
+      <div class="jocuri">
+        <a class="joc" href="/joc/coroane" data-play="coroane">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M9 33 L7 15 L17 23 L24 11 L31 23 L41 15 L39 33 Z" fill="none" stroke="#ffb300" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 38h30" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="11" r="2.2" fill="#ff2e88"/><circle cx="7" cy="15" r="2" fill="#39ff88"/><circle cx="41" cy="15" r="2" fill="#39ff88"/></svg></span>
+          <span><span class="joc-titlu">Coroane</span><span class="joc-desc">O coroană pe fiecare rând, coloană și zonă.</span><span class="joc-meta" data-streak="coroane"></span></span>
+          <span class="stare" data-stare="coroane"></span>
+        </a>
+        <a class="joc" href="/joc/zi-si-noapte" data-play="zi-si-noapte">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="17" r="6" fill="#ffb300"/><path d="M16 5v3M16 26v3M4 17h3M25 17h3M7.5 8.5l2 2M22.5 23.5l2 2M7.5 25.5l2-2M22.5 10.5l2-2" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/><path d="M38 26a9 9 0 1 0 4 15 7 7 0 0 1-4-15z" fill="none" stroke="#00e5ff" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+          <span><span class="joc-titlu">Zi și Noapte</span><span class="joc-desc">Sori și luni, câte trei pe fiecare rând și coloană.</span><span class="joc-meta" data-streak="zi-si-noapte"></span></span>
+          <span class="stare" data-stare="zi-si-noapte"></span>
+        </a>
+        <a class="joc" href="/joc/traseu" data-play="traseu">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3" fill="none" stroke="#00e5ff" stroke-width="1.4" opacity=".55"/><path d="M12 12h24v12H12v12h24" fill="none" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#39ff88"/><circle cx="36" cy="36" r="3.4" fill="#ff2e88"/></svg></span>
+          <span><span class="joc-titlu">Traseu</span><span class="joc-desc">Unește numerele în ordine cu un singur traseu.</span><span class="joc-meta" data-streak="traseu"></span></span>
+          <span class="stare" data-stare="traseu"></span>
+        </a>
+        <a class="joc" href="/joc/scara" data-play="scara">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 6v36M33 6v36" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round"/><path d="M15 14h18M15 24h18M15 34h18" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" opacity=".7"/><path d="M15 14h18" stroke="#ffb300" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="6" r="2.4" fill="#39ff88"/></svg></span>
+          <span><span class="joc-titlu">Scara</span><span class="joc-desc">Urcă treaptă cu treaptă, schimbând o literă.</span><span class="joc-meta" data-streak="scara"></span></span>
+          <span class="stare" data-stare="scara"></span>
+        </a>
+        <a class="joc" href="/joc/categoria" data-play="categoria">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 10h18M8 17h22M8 24h26M8 31h30" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><path d="M8 38h32" stroke="#ffb300" stroke-width="2.8" stroke-linecap="round"/><circle cx="38" cy="12" r="5" fill="none" stroke="#ff2e88" stroke-width="2.2"/><path d="M41.5 15.5 L45 19" stroke="#ff2e88" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+          <span><span class="joc-titlu">Categoria</span><span class="joc-desc">Ghicește categoria zilei din cinci indicii.</span><span class="joc-meta" data-streak="categoria"></span></span>
+          <span class="stare" data-stare="categoria"></span>
+        </a>
+        <a class="joc" href="/joc/vitraliu" data-play="vitraliu">
+          <span class="joc-icon"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 42V20a14 14 0 0 1 28 0v22z" fill="none" stroke="#00e5ff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="17" r="4.5" fill="#ffb300"/><path d="M24 21.5V30M10 30h28M24 30v12M17 30v12M31 30v12" stroke="#ff2e88" stroke-width="2.2" stroke-linecap="round" opacity=".85"/></svg></span>
+          <span><span class="joc-titlu">Vitraliul</span><span class="joc-desc">Rotește sticla până se aprinde toată fereastra.</span><span class="joc-meta" data-streak="vitraliu"></span></span>
+          <span class="stare" data-stare="vitraliu"></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="sectiune" id="clasice" aria-labelledby="titlu-clasice">
+      <div class="sectiune-cap">
+        <h2 id="titlu-clasice">Clasice arcade</h2>
+        <p>Fără provocare zilnică — joacă oricât.</p>
+      </div>
+      <div class="clasice">
+        <a class="clasic lat" href="/joc/serpentine" data-play="serpentine"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 22 L16 7 L23 16 L29 10 L43 26" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M14 22 H31 C39 22 39 31 31 31 H17 C9 31 9 41 17 41 H40" fill="none" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="31" r="3.2" fill="#ff2e88"/><circle cx="38" cy="8" r="2.4" fill="#39ff88"/></svg><span>Serpentine</span><small>Condus 3D pe șase drumuri de munte din România. Nou.</small></a>
+        <a class="clasic" href="/joc/blocuri" data-play="blocuri"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="26" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="18" y="16" width="10" height="10" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="28" y="26" width="10" height="10" fill="none" stroke="#ff2e88" stroke-width="2.5"/></svg>Blocuri</a>
+        <a class="clasic" href="/joc/aripi" data-play="aripi"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 30 L23 13 L27 22 L39 17 L30 30 L36 34 L19 39 Z" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="23" cy="20" r="2" fill="#39ff88"/></svg>Aripi</a>
+        <a class="clasic" href="/joc/sania" data-play="sania"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 18 L44 36" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M12 22 L34 32" stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"/><path d="M10 26 L33 36.5 C36 38 38 36.5 38.5 34.5" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 25 L16 29M28 30 L27 34" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="18" r="3" fill="#ff2e88"/><circle cx="38" cy="11" r="2.2" fill="#39ff88"/></svg>Sania</a>
+        <a class="clasic" href="/joc/margele" data-play="margele"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 34 C8 14 40 10 40 28" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" opacity=".45"/><circle cx="9" cy="31" r="3.6" fill="#ff2e88"/><circle cx="13" cy="22" r="3.6" fill="#ffb300"/><circle cx="21" cy="16" r="3.6" fill="#ffb300"/><circle cx="30" cy="15" r="3.6" fill="#00e5ff"/><circle cx="37.5" cy="21" r="3.6" fill="#39ff88"/><circle cx="24" cy="36" r="6" fill="none" stroke="#ffb300" stroke-width="2.2"/><circle cx="24" cy="36" r="2" fill="#ff2e88"/></svg>Mărgele</a>
+        <a class="clasic" href="/joc/hora" data-play="hora"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="24" cy="25" r="15" fill="none" stroke="#00e5ff" stroke-width="2" opacity=".45"/><path d="M24 32 C19.5 29.5 20.5 24 24 18 C27.5 24 28.5 29.5 24 32 Z" fill="#ffb300"/><path d="M24 30 C22.5 28.5 22.8 26 24 24 C25.2 26 25.5 28.5 24 30 Z" fill="#ff2e88"/><circle cx="24" cy="10" r="3" fill="#ff2e88"/><circle cx="37" cy="17.5" r="3" fill="#00e5ff"/><circle cx="37" cy="32.5" r="3" fill="#39ff88"/><circle cx="24" cy="40" r="3" fill="#ff2e88"/><circle cx="11" cy="32.5" r="3" fill="#00e5ff"/><circle cx="11" cy="17.5" r="3" fill="#39ff88"/></svg>Hora</a>
+        <a class="clasic" href="/joc/2048"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="7" width="15" height="15" rx="3" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="26" y="7" width="15" height="15" rx="3" fill="#ffb300" stroke="#ffb300" stroke-width="2.5"/><rect x="7" y="26" width="15" height="15" rx="3" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="26" y="26" width="15" height="15" rx="3" fill="none" stroke="#00e5ff" stroke-width="2.5"/></svg>2048</a>
+        <a class="clasic" href="/joc/snake"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 38h18V24H14V12h22" fill="none" stroke="#39ff88" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="12" r="3" fill="#39ff88"/><circle cx="38" cy="36" r="3" fill="#ff2e88"/></svg>Snake</a>
+        <a class="clasic" href="/joc/sudoku"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="3" fill="none" stroke="#00e5ff" stroke-width="2.5"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36" stroke="#00e5ff" stroke-width="1.2" opacity=".7"/><rect x="20" y="20" width="8" height="8" rx="1.5" fill="#ffb300"/><rect x="8" y="32" width="8" height="8" rx="1.5" fill="#00e5ff" opacity=".6"/></svg>Sudoku</a>
+        <a class="clasic" href="/joc/minesweeper"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="24" cy="24" r="10" fill="none" stroke="#ff2e88" stroke-width="2.5"/><path d="M24 8v6M24 34v6M8 24h6M34 24h6M12.7 12.7l4.2 4.2M31.1 31.1l4.2 4.2M12.7 35.3l4.2-4.2M31.1 16.9l4.2-4.2" stroke="#ff2e88" stroke-width="2.5" stroke-linecap="round"/><circle cx="20.5" cy="20.5" r="2.5" fill="#f2f4ff"/></svg>Minesweeper</a>
+        <a class="clasic" href="/joc/chess"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="24" cy="13" r="5.5" fill="none" stroke="#00e5ff" stroke-width="2.5"/><path d="M19 22h10M20.5 22c0 6-2.5 10-5.5 13h18c-3-3-5.5-7-5.5-13" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 40h24" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/></svg>Șah</a>
+        <a class="clasic" href="/joc/stack-tower"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="10" y="34" width="28" height="6" rx="1.5" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="12" y="26" width="26" height="6" rx="1.5" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="13" y="18" width="23" height="6" rx="1.5" fill="none" stroke="#00e5ff" stroke-width="2.5"/><rect x="16" y="9" width="21" height="6" rx="1.5" fill="#ffb300" stroke="#ffb300" stroke-width="2.5"/></svg>Stack Tower</a>
+        <a class="clasic" href="/joc/iq-test"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 7a12 12 0 0 0-7 21.7c1.3 1 2 2.3 2 3.8V34h10v-1.5c0-1.5.7-2.8 2-3.8A12 12 0 0 0 24 7z" fill="none" stroke="#ffb300" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 39h10M21 43h6" stroke="#ffb300" stroke-width="2.5" stroke-linecap="round"/><path d="M21 22l3-5 3 5" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Test IQ</a>
+      </div>
+    </section>
+
+    <section class="randul-3" aria-label="Mai multe">
+      <div class="panou">
+        <h2>În pregătire</h2>
+        <ul>
+          <li><b>Melodia</b> — recunoști melodia? Revine în curând.</li>
+          <li><b>PROSUMATORUL</b> — simulatorul casei tale energetice: consumi, stochezi sau vinzi? Pe date reale din România.</li>
+          <li>Ai o idee de joc românesc? <a href="mailto:george@buhnici.ro?subject=Idee%20joc%20GAMES.ro">Propune‑o →</a></li>
+        </ul>
+      </div>
+      <div class="panou panou--reclama">
+        <div class="slot-reclama" data-gro-ad="home-cabinet"></div>
+      </div>
+      <div class="panou">
+        <h2>Noutăți</h2>
+        <ul>
+          <li><span class="data">dec 2026</span><a href="/joc/serpentine">Serpentine</a>: cobori cu mașina șase drumuri de munte, de la Transfăgărășan la Transbucegi. 18 etape, cu oi, urși, ceață și polei.</li>
+          <li><span class="data">dec 2026</span><a href="/joc/hora">Hora</a>: hora satului, noaptea, în jurul focului. Bate pasul pe ritm cu un deget, adu oameni în horă și instrumente în taraf.</li>
+          <li><span class="data">dec 2026</span><a href="/joc/margele">Mărgele</a>: un șirag de mărgele se rostogolește prin Sighișoara, Sarmizegetusa, București și alte locuri din țară. Potrivește câte trei.</li>
+          <li><span class="data">oct 2026</span><a href="/joc/vitraliu">Vitraliul</a>: rotești bucăți de sticlă colorată până când lumina din rozetă aprinde toată fereastra.</li>
+          <li><span class="data">oct 2026</span>Puzzle-uri zilnice noi: <a href="/joc/coroane">Coroane</a>, <a href="/joc/zi-si-noapte">Zi și Noapte</a>, <a href="/joc/traseu">Traseu</a>, <a href="/joc/scara">Scara</a> și <a href="/joc/categoria">Categoria</a>.</li>
+          <li><span class="data">oct 2026</span><a href="/joc/sania">Sania</a>: cobori pârtia zilei prin Carpați, de la apus până la zori, cu un singur deget.</li>
+          <li><span class="data">sept 2026</span><a href="/joc/pretul-corect">Prețul Corect</a> are acum prețuri de zi cu zi: biletul de metrou, litrul de lapte, pașaportul. Fiecare cu sursa lui.</li>
+          <li><span class="data">sept 2026</span>Patru jocuri noi: <a href="/joc/conexiuni-ro">Conexiuni RO</a>, <a href="/joc/pretul-corect">Prețul Corect</a>, <a href="/joc/headline-sau-fake">Headline sau Fake?</a> și <a href="/joc/type-racer-ro">Type Racer RO</a>.</li>
+          <li><span class="data">aug 2026</span><a href="/joc/cuvantul-zilei">Cuvântul Zilei</a>: cuvântul românesc de 5 litere, în 6 încercări.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-scroll">
+      <span class="ticker-content">» Șase provocări noi în fiecare zi » Gratuit, fără cont, fără instalare » PROSUMATORUL — simulatorul energiei — în pregătire » Melodia revine în curând »</span>
+      <span class="ticker-content">» Șase provocări noi în fiecare zi » Gratuit, fără cont, fără instalare » PROSUMATORUL — simulatorul energiei — în pregătire » Melodia revine în curând »</span>
+    </div>
+  </div>
+
+  <footer class="subsol">
+    <p>un proiect <a href="https://buhnici.ro">George Buhnici</a> · operat de Comedia Interactive SRL<br>
+      <a href="/despre">Despre</a> · <a href="/termeni">Termeni</a> · <a href="/confidentialitate">Confidențialitate</a> · <a href="/cookies">Cookies</a> · <a href="/contact">Contact</a></p>
+  </footer>
+
+</div>
+
+<script src="https://comedia.ro/ads/ads.js" defer></script>
+<script type="module">
+  import { GamesRO } from "/shell.js";
+
+  /* Z5: o mențiune de produs în ticker (text, discret, cu beacon prin ads.php) */
+  fetch("https://comedia.ro/ads/ads.php?zone=ticker&site=games.ro")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !d.creative || !d.creative.price) return;
+      const t = ` » Testat pe GB.ro: ${d.creative.title} — ${d.creative.price} `;
+      document.querySelectorAll(".ticker-content").forEach((el) => { el.textContent += t; });
+      navigator.sendBeacon("https://comedia.ro/ads/ads.php", new Blob([JSON.stringify({ e: "imp", zone: "ticker", cid: d.cid })], { type: "application/json" }));
+    })
+    .catch(() => {});
+
+  /* Data de azi, pe ora României */
+  const azi = new Intl.DateTimeFormat("ro-RO", { timeZone: "Europe/Bucharest", weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  document.getElementById("kicker").textContent = azi.replace(",", " ·");
+
+  /* Starea jocurilor zilei — din datele REALE ale jucătorului */
+  const DAILY = ["cuvantul-zilei", "geo-ro", "pretul-corect", "headline-sau-fake", "conexiuni-ro", "type-racer-ro"];
+  const stats = GamesRO.statsToate(DAILY);
+  let jucateAzi = 0, maxStreak = 0, urmator = null;
+  for (const slug of DAILY) {
+    const s = stats[slug];
+    if (s.jucatAzi) jucateAzi += 1;
+    else if (!urmator) urmator = slug;
+    if (s.streak > maxStreak) maxStreak = s.streak;
+    const stare = document.querySelector(`[data-stare="${slug}"]`);
+    if (stare) { stare.textContent = s.jucatAzi ? "Jucat" : "Nou azi"; stare.classList.toggle("jucat", s.jucatAzi); }
+    const meta = document.querySelector(`[data-streak="${slug}"]`);
+    if (meta && s.streak > 1) meta.textContent = `Streak ${s.streak} zile`;
+  }
+  /* Celelalte puzzle-uri zilnice: stare și streak pe card, dar nu intră în cele șase */
+  const ALTE = ["coroane", "zi-si-noapte", "traseu", "scara", "categoria", "vitraliu"];
+  const statsAlte = GamesRO.statsToate(ALTE);
+  for (const slug of ALTE) {
+    const s = statsAlte[slug];
+    const stare = document.querySelector(`[data-stare="${slug}"]`);
+    if (stare) { stare.textContent = s.jucatAzi ? "Jucat" : "Nou azi"; stare.classList.toggle("jucat", s.jucatAzi); }
+    const meta = document.querySelector(`[data-streak="${slug}"]`);
+    if (meta && s.streak > 1) meta.textContent = `Streak ${s.streak} zile`;
+  }
+  document.getElementById("stat-streak").textContent = maxStreak > 0 ? `${maxStreak} ${maxStreak === 1 ? "zi" : "zile"}` : "0";
+  document.getElementById("stat-azi").textContent = `${jucateAzi}/${DAILY.length}`;
+  document.getElementById("progres-nr").textContent = `${jucateAzi} din ${DAILY.length}`;
+  document.querySelectorAll("#progres-bara i").forEach((el, i) => el.classList.toggle("on", i < jucateAzi));
+
+  /* Eroul: primul joc nejucat azi — sau „gata pe azi" */
+  const erou = document.getElementById("urmator");
+  if (urmator) {
+    const card = document.querySelector(`.joc[data-play="${urmator}"]`);
+    erou.href = card.getAttribute("href");
+    erou.dataset.play = urmator;
+    document.getElementById("urmator-icon").innerHTML = card.querySelector(".joc-icon").innerHTML;
+    document.getElementById("urmator-titlu").textContent = card.querySelector(".joc-titlu").textContent;
+    document.getElementById("urmator-desc").textContent = card.querySelector(".joc-desc").textContent;
+    document.getElementById("urmator-eticheta").textContent = jucateAzi === 0 ? "Începe cu" : "Urmează";
+  } else {
+    erou.href = "#clasice";
+    delete erou.dataset.play;
+    document.getElementById("urmator-eticheta").textContent = "Gata pe azi";
+    document.getElementById("urmator-titlu").textContent = "Ai jucat tot!";
+    document.getElementById("urmator-desc").textContent = "Provocări noi de la miezul nopții. Până atunci, o clasică?";
+    document.getElementById("urmator-btn").textContent = "Clasice";
+  }
+
+  /* Click pe un joc = marcăm ziua (navigarea continuă normal), dar nu peste un scor deja salvat azi */
+  document.querySelectorAll("[data-play]").forEach((a) => {
+    a.addEventListener("click", () => { const s = a.dataset.play; if (s && !GamesRO.eJucatAzi(s)) GamesRO.marcheazaJucat(s); });
+  });
+</script>
+</body>
+</html>
