@@ -1,6 +1,6 @@
-// ==== GAMES.ro — muzica de fundal, comună tuturor jocurilor (v1, 24.12.2026) ====
-// Fără dependențe din afară. Se importă exact ca "./muzica.js?v=1". Cum se leagă de un joc: fabrica/grafica/GHID.md, „Muzica”.
-// Lista pieselor stă numai în muzica-piese.js. Setările și ordinea nu ating pagina și se testează în Node: games/teste/muzica.test.mjs.
+// ==== GAMES.ro — muzica de fundal, comună tuturor jocurilor (v2, 24.12.2026) ====
+// Fără dependențe din afară. Se importă exact ca "./muzica.js?v=2"; numărul stă în fabrica/grafica/versiuni.mjs. Cum se leagă de un joc: fabrica/grafica/GHID.md, „Muzica”.
+// Lista pieselor stă numai în muzica-piese.js. Setările, ordinea și regula „cântă o singură pagină” nu ating pagina și se testează în Node: games/teste/muzica.test.mjs.
 import { PIESE, adresaPiesei } from "./muzica-piese.js?v=1";
 
 /** Secunda în care se termină sunetul, la piesele care au liniște la coadă: trecerea lină pornește de aici, nu de la sfârșitul fișierului. La o piesă refăcută se măsoară din nou. */
@@ -64,6 +64,80 @@ export function creeazaLista({ slug, piese, amestecat = false, hazard = Math.ran
  */
 export const asteptare = (rateuri, n) => (rateuri < 2 ? 0 : rateuri < n ? 2 : Math.min(10 * 2 ** (rateuri - n), 480));
 
+/* ─── Cine cântă: o singură pagină odată, dintre toate paginile games.ro deschise ─── */
+/**
+ * Regulile, fără sunet și fără pagină.
+ *
+ * Cine cântă: pagina în care omul a cerut muzică ultima dată. Fiecare gest al lui dă paginii o oră nouă (`cere`), mai mare decât toate cele văzute.
+ * Când află celelalte: abia când sunetul chiar a pornit, dar cu ora gestului. Așa, o piesă care nu vine nu amuțește pe nimeni, iar două pagini pornite deodată se înțeleg.
+ * Ce o oprește: o oră mai mare, din altă pagină (`aude`). Cine cântă și aude una mai mică o repetă pe a lui, pentru că pagina aceea nu l-a auzit. La egalitate trag amândouă la sorți, fără să treacă peste un gest mai nou.
+ * Ce o repornește: numai un gest din pagina ei: `porneste`, `reia` după o pauză, butonul cu notă în timpul partidei, o comandă din panou, o tastă media.
+ * Ce NU o repornește: `reia` la fiecare cadru, o mutare, întoarcerea în pagină, rețeaua, volumul, butonul general de sunet, setările scrise de altă pagină.
+ * Un gest poate fi și mai vechi decât playerul: radioul apăsat înainte să vină muzica.js cere cu ora apăsării (`laOra`), deci nu ia muzica de la o pagină pornită între timp.
+ * Nimeni nu ține un lacăt: o pagină închisă, înghețată sau stricată nu poate bloca pe alta.
+ */
+export function creeazaReguli({ acum = Date.now, hazard = Math.random, scrisa = () => 0, dupaClipa = queueMicrotask } = {}) {
+  let ora = 0, vazuta = 0, gest = 0, tocmai = false, cuMuzica = false;
+  const buna = (x) => x > 0 && x < acum() + 6e11;               // peste vreo 19 ani în viitor e gunoi din stocare. Limita merge odată cu ceasul, deci nicio pagină nu poate ajunge la o oră pe care celelalte să nu o creadă
+  const R = {
+    inJoc: false,                                                // între porneste()/reia() și pauza()
+    proba: false,                                                // jucătorul o cere din panou: se aude și cu jocul în pauză, până închide panoul
+    deschis: false,                                              // panoul
+    tacut: false,                                                // butonul general de sunet
+    intrerupta: false,                                           // oprită din afara paginii: căști scoase, alt program
+    oprita: false,                                               // oprită de om chiar aici: altă pagină nu o poate porni la loc
+    cedat: false,                                                // de la ultimul gest de aici, muzica a pornit în altă pagină
+    get ora() { return ora; },
+    get vrea() { return (R.inJoc || R.proba) && !R.tacut && !R.intrerupta && !R.oprita && !R.cedat; },
+    /** Ar cânta, dar tace pentru că omul a pornit muzica în altă pagină. */
+    get altundeva() { return R.cedat && (R.inJoc || R.proba); },
+    /** Un gest: ora nouă trece de toate cele știute, și de cea scrisă în stocare, chiar dacă între timp ceasul a fost dat înapoi. */
+    cere() {
+      const s = scrisa(); if (buna(s)) vazuta = Math.max(vazuta, s);
+      if (gest && vazuta > gest && vazuta !== ora && vazuta <= acum()) { R.cedat = true; return; }   // după gestul ăsta, omul a pornit muzica în altă pagină
+      ora = vazuta = Math.max(gest || acum(), vazuta + 1) - hazard() * 0.9; R.cedat = false;
+    },
+    /** Rulează `f` cu ora `t`, la care a apăsat omul, nu cu cea de acum. */
+    laOra(t, f) { gest = t > 0 && t < acum() ? t : 0; try { f(); } finally { gest = 0; } },
+    /** Altă pagină cântă, de la ora `x`. Întoarce ce are de făcut pagina asta: "taci", "spune" (își repetă ora) sau "". */
+    aude(x, seAude) {
+      if (!buna(x)) return ""; vazuta = Math.max(vazuta, x); if (R.cedat) return "";
+      if (x > ora) { R.cedat = true; return "taci"; }
+      if (x === ora) ora = vazuta = x + hazard() * 0.5; return seAude ? "spune" : "";
+    },
+    /** Ultima oră scrisă în stocare, poate chiar a ei, poate de ieri. Adevărat dacă de acum trebuie să tacă. */
+    verifica(x) { if (!buna(x)) return false; vazuta = Math.max(vazuta, x); if (!ora || R.cedat || x <= ora) return false; return R.cedat = true; },
+    /** Ora se ia și când cântă deja: o pagină cerută înainte, dar care se încarcă greu, nu are voie să treacă peste gestul de acum. */
+    porneste() { const cantaDeja = R.inJoc && !R.intrerupta && !R.cedat; R.cere(); if (cantaDeja) return false; R.inJoc = true; R.proba = R.intrerupta = cuMuzica = false; return true; },
+    pauza() { if (!R.inJoc && (R.deschis || !R.proba)) return false; tocmai = R.inJoc; dupaClipa(() => { tocmai = false; }); R.inJoc = cuMuzica = false; R.proba = R.proba && R.deschis; return true; },
+    /** Un joc poate pune pauză și cere muzica înapoi în aceeași clipă (2048, la prima placă de 2048): nu e un gest. Gestul e abia următorul `reia`, când omul continuă. */
+    reia() { if (R.inJoc && !cuMuzica) return false; R.inJoc = true; R.proba = R.deschis; R.intrerupta = false; cuMuzica = tocmai; if (!tocmai) R.cere(); return true; },
+    taci(da) { if (da === R.tacut) return false; R.tacut = da; if (!da) R.intrerupta = false; return true; },
+    /** Jucătorul cere ceva. Tastele media nu trec peste pauza jocului; panoul da, ca să audă ce alege. */
+    cerere(taste) { R.cere(); R.intrerupta = false; if (!taste) R.proba = R.deschis || !R.inJoc; },
+    /** Butonul cu notă. Pe Android, pagina care pornește oprește ea însăși sunetul celeilalte, deci cine a cedat poate fi și întrerupt. */
+    deschide() { if (R.inJoc) { if (R.cedat) R.intrerupta = false; R.cere(); } R.deschis = true; }, inchide() { R.deschis = R.proba = false; },
+    /** Volumul e comun: mișcat dintr-o pagină tăcută, se aude în cea care cântă. De aceea nu ia o oră nouă, iar cu jocul în pauză îl dă de auzit, cât panoul e deschis, numai pagina în care omul a cerut muzică ultima dată. */
+    volum() { R.intrerupta = false; const s = scrisa(); if (R.deschis && ora && !R.cedat && !(buna(s) && s > ora)) R.proba = true; },
+  };
+  return R;
+}
+/** Ora ultimei porniri, scrisă pentru paginile care nu primesc mesaje: înghețate, întoarse cu „înapoi” sau din browsere fără BroadcastChannel. */
+export const CHEIE_ORA = "gro:canta";
+/** Trece orele dintr-o pagină în alta, pe două căi deodată; fiecare e rezervă pentru cealaltă, iar o oră primită de două ori nu strică nimic. Fără niciuna, fiecare pagină e pe cont propriu. */
+function creeazaSemnal(laOra, radioVechi) {
+  let canal = null;
+  const S = {
+    // Canalul poartă numele celui din radio.js v1: un homepage rămas deschis de atunci tace și el. Radioul acela trimite numere, noi trimitem text; în pagina lui (`radioVechi`) vorbește numai el pe canal, altfel s-ar opri singur la fiecare „înainte”, iar ora noastră trece prin stocare.
+    deschide() { try { canal ??= Object.assign(new BroadcastChannel("gro:radio"), { onmessage: (e) => { if (typeof e.data === "string" || !radioVechi) laOra(Number(e.data)); } }); } catch { /* lipsește sau e blocat */ } },
+    primeste: (text) => laOra(Number(text)),                     // din stocare
+    inchide() { canal?.close(); canal = null; },                 // un canal deschis scoate pagina din memoria de „înapoi” la primul mesaj
+    ultima: () => Number(depozit.get(CHEIE_ORA)) || 0,
+    spune(ora) { depozit.set(CHEIE_ORA, String(ora)); if (!radioVechi) try { canal?.postMessage(String(ora)); } catch { /* rămâne stocarea */ } },
+  };
+  return S;
+}
+
 /* ─── Playerul ─── */
 const TRECERE = 2, DIN_TIMP = 12;                                // secunde: trecerea dintre două piese; cu cât înainte de sfârșit se cere piesa următoare
 const RABDARE = 12, UITARE = 90;                                 // secunde: cât stă o piesă fără niciun octet nou până se trece la alta; după cât se mai încearcă una care nu s-a putut lua
@@ -86,30 +160,30 @@ function rampa(ac, param) {
 
 /**
  * Muzica unui joc. `radacina` = alt folder cu piese decât cel din catalog, pentru probe. `piese` = alt șir de slug-uri decât tot catalogul (un playlist).
- * `laSchimbare(stare)` vine când se schimbă ceva din `M.stare`: { canta, asteapta, pornita, volum, amestecat, piesa, titlu, panou }.
- * `canta` = chiar se aude; `asteapta` = ar trebui să se audă, dar piesa încă nu vine.
+ * `laSchimbare(stare)` vine când se schimbă ceva din `M.stare`: { canta, asteapta, pornita, volum, amestecat, piesa, titlu, panou, altundeva }.
+ * `canta` = chiar se aude; `asteapta` = ar trebui să se audă, dar piesa încă nu vine; `altundeva` = tace pentru că omul a pornit muzica în altă pagină games.ro.
+ * `inFundal` = merge mai departe cu fila ascunsă sau cu ecranul blocat, cât lasă telefonul. Implicit oprită: un joc ascuns tace.
  *
- * `porneste()` din gestul „Pornește”; `pauza()`, `reia()`, `taci(da)` se pot chema oricât de des, și la fiecare cadru; `atenueaza(ms)` coboară muzica sub un efect
+ * `porneste()` numai din gestul „Pornește”, pentru că ia muzica de la celelalte pagini; `pauza()`, `reia()`, `taci(da)` se pot chema oricât de des, și la fiecare cadru; `atenueaza(ms)` coboară muzica sub un efect
  * important; `distruge()` oprește tot. `M.buton` se pune în rândul de butoane al jocului, `M.panou` se așază singur în scenă la prima deschidere.
  * `M.comenzi` = ce poate face jucătorul din panou, pentru o pagină care își face alt panou: comuta(da), alege(slug), sari(1 sau -1), amesteca(da), volum(0..1).
+ * `M.laOra(ora, f)` = numai pentru o pagină care aduce muzica.js abia la cerere: rulează `f` (comenzile și `porneste()`) cu ora la care a apăsat omul, `Date.now()` de atunci.
  *
  * Nimic nu se cere de pe rețea până când muzica trebuie să se audă. Orice nu merge (fișier lipsă, rețea, redare refuzată) înseamnă liniște, nu eroare.
  */
-export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
+export function creeazaMuzica({ slug, radacina, piese, laSchimbare, inFundal } = {}) {
   const adresa = (s) => (radacina ? new URL(`${String(radacina).replace(/\/?$/, "/")}${adresaPiesei(s).split("/").pop()}`, document.baseURI).href : adresaPiesei(s));
   const oprire = new AbortController(), asculta = (e, f, o) => (Array.isArray(e) ? e : [e]).forEach((x) => window.addEventListener(x, f, { signal: oprire.signal, ...o }));
   let ultimText = depozit.get(CHEIE), S = citesteSetari(ultimText); const lista = creeazaLista({ slug, piese, amestecat: S.amestecat });
 
   /* De ce tace: muzica se aude numai când toate sunt în regulă, deci nimic nu o pornește din greșeală. */
-  let inJoc = false;                                             // între porneste()/reia() și pauza()
-  let proba = false;                                             // jucătorul o cere din panou: se aude și cu jocul în pauză, până închide panoul
-  let tacut = false;                                             // butonul general de sunet
-  let intrerupta = false;                                        // oprită din afara paginii: căști scoase, alt program
+  const R = creeazaReguli({ scrisa: () => semnal.ultima() }), ascunsa = () => plecata || (document.hidden && !inFundal);
+  let plecata = false;                                           // omul a trecut la altă adresă: pagina se închide sau așteaptă în memoria de „înapoi”, unde nu are voie să cânte și nici să asculte
   let rateuri = 0, ratat = -Infinity, liber = 0, tLiber = 0, tPaza = 0;   // piese la rând care nu s-au putut lua; când a fost ultima; până când nu se mai cere nimic
   let sens = 1;                                                  // încotro se sare dacă piesa cerută nu vine
-  let imposibil = false, distrus = false, deschis = false;
-  const economie = () => navigator.connection?.saveData === true, pornita = () => S.pornita && (!economie() || S.economie);
-  const trebuie = () => pornita() && !tacut && !document.hidden && (inJoc || proba) && S.volum > 0 && !intrerupta && !imposibil && !distrus;
+  let imposibil = false, distrus = false, spusa = 0;             // spusa = ora anunțată celorlalte pagini; zero cât nu se aude nimic aici
+  const economie = () => navigator.connection?.saveData === true, pornita = () => S.pornita && !R.oprita && (!economie() || S.economie);
+  const trebuie = () => R.vrea && pornita() && !ascunsa() && S.volum > 0 && !imposibil && !distrus;
   const curge = (d) => d.curge && !d.el.paused, canta = () => !!ac && ac.state === "running" && trebuie() && (curge(A) || curge(B));   // în trecere se aude cea veche până vine cea nouă
   const pastreaza = () => { ultimText = JSON.stringify(S); depozit.set(CHEIE, ultimText); };
 
@@ -136,7 +210,7 @@ export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
     el.addEventListener("timeupdate", () => { if (!d.curge && d.slug && !el.paused && el.readyState > 2) curge(); if (d === A && !el.paused) inainteDeSfarsit(d); });   // o piesă care înaintează curge, chiar dacă browserul nu a trimis „playing”
     el.addEventListener("ended", () => { if (d !== A) { goleste(d); arata(); } else if (lista.urmatoarea()) treci(TRECERE); });
     el.addEventListener("error", () => { if (d.slug) lipseste(d); });
-    el.addEventListener("pause", () => { if (d !== A || !d.ceruta || !el.paused || el.ended || document.hidden) return; d.ceruta = false; intrerupta = true; potriveste(); });   // nu noi am oprit-o; dacă merge iar, vestea e a unei opriri mai vechi, de la noi
+    el.addEventListener("pause", () => { if (d !== A || !d.ceruta || !el.paused || el.ended || ascunsa()) return; d.ceruta = false; R.intrerupta = true; potriveste(); });   // nu noi am oprit-o; dacă merge iar, vestea e a unei opriri mai vechi, de la noi
     return d;
   }
   function faSunet() {
@@ -145,9 +219,9 @@ export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
       ac = new AC({ latencyHint: "playback" }); const nod = ac.createGain(); poarta = Object.assign(rampa(ac, nod.gain), { nod }); atenuare = ac.createGain(); volum = ac.createGain(); volum.gain.value = curba(S.volum);
       nod.connect(atenuare); atenuare.connect(volum); volum.connect(ac.destination); A = punte(); B = punte();
       // telefonul ia sunetul la un apel sau la Siri: contextul se oprește, iar piesa nu are voie să curgă mai departe pe tăcute
-      ac.onstatechange = () => { if (distrus) return; if (ac.state === "running") potriveste(); else if (!document.hidden) { taie(); arata(); } };
-      // muzica de fundal nu întrerupe ce ascultă omul din alt program și respectă comutatorul de liniște al telefonului, ca efectele de până acum
-      if (navigator.audioSession?.type === "auto") try { navigator.audioSession.type = "ambient"; } catch { /* rămâne cum era */ }
+      ac.onstatechange = () => { if (distrus) return; if (ac.state === "running") potriveste(); else if (!ascunsa()) { taie(); if (document.hidden) R.intrerupta = true; arata(); } };   // oprită de telefon în fundal: nu pornește singură la întoarcere
+      // muzica de fundal nu întrerupe ce ascultă omul din alt program și respectă comutatorul de liniște al telefonului, ca efectele de până acum; cu `inFundal` e invers, altfel iPhone-ul ar opri-o odată cu ecranul
+      if (navigator.audioSession?.type === "auto") try { navigator.audioSession.type = inFundal ? "playback" : "ambient"; } catch { /* rămâne cum era */ }
       tasteMedia(); return true;
     } catch { ac?.close?.().catch(() => {}); ac = null; imposibil = true; return false; }
   }
@@ -168,12 +242,12 @@ export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
   /** Oprește pe loc ambele elemente. Piesa curentă rămâne unde era. */
   function taie() { clearTimeout(tPoarta); clearTimeout(tPaza); tPaza = 0; if (!ac) return; poarta.spre(0, 0); if (B.iese || !B.el.paused) goleste(B); A.ceruta = false; A.el.pause(); if (A.slug && !A.intra) A.r.spre(1, 0); }
 
-  /** Singurul loc care pornește și oprește: aduce sunetul la ce spune `trebuie()`. */
-  function potriveste(iute) {
+  /** Singurul loc care pornește și oprește: aduce sunetul la ce spune `trebuie()`. `s` = în câte secunde se stinge. */
+  function potriveste(s = 0.3) {
     if (trebuie()) {
       if (!faSunet()) return arata(); clearTimeout(tPoarta); trezeste(); if (!A.slug && ceas() >= liber) { pune(A, lista.curenta); A.intra = B.slug ? TRECERE : 1.2; } if (A.slug && A.el.paused) reda(A); pazeste(); poarta.spre(1, 0.6);
     } else if (ac) {
-      if (document.hidden) { taie(); ac.suspend().catch(() => {}); } else if (poarta.tinta) { const s = iute ? 0.1 : 0.3; poarta.spre(0, s); clearTimeout(tPoarta); tPoarta = setTimeout(taie, s * 1000 + 40); }
+      if (ascunsa()) { taie(); ac.suspend().catch(() => {}); } else if (poarta.tinta) { poarta.spre(0, s); clearTimeout(tPoarta); tPoarta = setTimeout(taie, s * 1000 + 40); }
     }
     arata();
   }
@@ -197,16 +271,22 @@ export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
     const cuRetea = navigator.onLine !== false, t = cuRetea ? asteptare(++rateuri, lista.ordine.length) : Infinity; ratat = ceas(); liber = t ? ratat + t : 0; clearTimeout(tLiber);
     if (cuRetea) { lista.lipseste(s, ratat); if (d === A) mergi(sens); if (t) tLiber = setTimeout(() => { liber = 0; potriveste(); }, t * 1000); } potriveste();
   }
-  /** Jucătorul cere ceva: se iartă tot ce oprise muzica fără voia lui. Tastele media nu trec peste pauza jocului; panoul da, ca să audă ce alege. */
-  function cerere(taste) { if (rateuri || liber) uita(); else lista.iarta(ceas() - UITARE); intrerupta = false; if (!taste) proba = deschis || !inJoc; }
+  /** Jucătorul cere ceva: se iartă tot ce oprise muzica fără voia lui, inclusiv altă pagină. */
+  function cerere(taste) { if (rateuri || liber) uita(); else lista.iarta(ceas() - UITARE); R.cerere(taste); }
+
+  /* ─── Celelalte pagini ─── */
+  const LIN = 0.9;                                               // secunde: cât se stinge aici, cât timp urcă muzica din cealaltă pagină
+  const semnal = creeazaSemnal((x) => { if (distrus) return; const ce = R.aude(x, canta()); if (ce === "taci") potriveste(LIN); else if (ce) { spusa = 0; arata(); } }, inFundal === undefined && !!document.getElementById("radio"));
+  /** Când aici începe să se audă ceva, celelalte pagini află. Adevărat dacă între timp omul a pornit muzica în alta: atunci tace asta. */
+  function anunta() { if (!canta()) { spusa = 0; return false; } if (spusa === R.ora) return false; if (R.verifica(semnal.ultima())) return true; spusa = R.ora; semnal.spune(spusa); return false; }
 
   /* ─── Ce poate face jucătorul ─── */
   const U = {
-    comuta(da, taste) { S.pornita = da; S.economie = da && economie(); if (da) cerere(taste); pastreaza(); potriveste(); },
-    alege(s) { if (!lista.ordine.includes(s)) return; const altaPiesa = s !== lista.curenta || !A?.slug; S.pornita = true; S.economie = economie(); pastreaza(); cerere(); if (altaPiesa) { lista.alege(s); treci(0.8, true); } else potriveste(); },
+    comuta(da, taste) { S.pornita = da; S.economie = da && economie(); R.oprita = !da; if (da) cerere(taste); pastreaza(); potriveste(); },
+    alege(s) { if (!lista.ordine.includes(s)) return; const altaPiesa = s !== lista.curenta || !A?.slug; S.pornita = true; S.economie = economie(); R.oprita = false; pastreaza(); cerere(); if (altaPiesa) { lista.alege(s); treci(0.8, true); } else potriveste(); },
     sari(s, taste) { cerere(taste); mergi(s); treci(0.8, true); },
     amesteca(da) { S.amestecat = da; lista.amesteca(da); pastreaza(); arata(); },
-    volum(v) { S.volum = Math.min(1, Math.max(0, Number(v) || 0)); pastreaza(); intrerupta = false; if (deschis) proba = true; if (ac) volum.gain.setTargetAtTime(curba(S.volum), ac.currentTime, 0.03); potriveste(); },
+    volum(v) { S.volum = Math.min(1, Math.max(0, Number(v) || 0)); pastreaza(); R.volum(); if (ac) volum.gain.setTargetAtTime(curba(S.volum), ac.currentTime, 0.03); potriveste(); },
   };
   let titluMedia = "";
   function tasteMedia() { const m = navigator.mediaSession; if (!m) return; for (const [ce, f] of [["play", () => U.comuta(true, true)], ["pause", () => U.comuta(false, true)], ["previoustrack", () => U.sari(-1, true)], ["nexttrack", () => U.sari(1, true)]]) try { m.setActionHandler(ce, f); } catch { /* browserul nu are tasta */ } }
@@ -222,36 +302,38 @@ export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
     b.innerHTML = `<span class="mz-nr" aria-hidden="true"><b>${k + 1}</b><i><u></u><u></u><u></u></i></span><span class="mz-nume">${p.titlu}${s === slug ? " <small>tema jocului</small>" : ""}</span><span class="mz-durata"></span>`;
     b.addEventListener("click", () => U.alege(s)); li.append(b); $("lista").append(li); return { s, b, durata: b.lastElementChild };
   });
-  $("pornita").addEventListener("click", () => U.comuta(!pornita())); $("inchide").addEventListener("click", inchide); $("inapoi").addEventListener("click", () => U.sari(-1)); $("inainte").addEventListener("click", () => U.sari(1));
+  $("pornita").addEventListener("click", () => U.comuta(!pornita() || R.altundeva)); $("inchide").addEventListener("click", inchide); $("inapoi").addEventListener("click", () => U.sari(-1)); $("inainte").addEventListener("click", () => U.sari(1));
   $("amestecat").addEventListener("click", () => U.amesteca(!S.amestecat)); $("volum").addEventListener("input", (e) => U.volum(Number(e.target.value) / 100));
-  buton.addEventListener("click", (e) => (deschis ? inchide() : deschide(e.detail === 0)));
-  panou.addEventListener("click", (e) => { if (e.target === panou && e.detail < 2) inchide(); }); panou.addEventListener("close", laInchis);
+  buton.addEventListener("click", (e) => (R.deschis ? inchide() : deschide(e.detail === 0)));
+  panou.addEventListener("click", (e) => { if (e.target === panou && e.detail < 2) inchide(); }); panou.addEventListener("close", () => { if (!panou.open) laInchis(); });   // „close” vine mai târziu: între timp panoul poate fi deschis din nou
   for (const e of ["pointerdown", "pointermove", "mousedown", "touchstart", "touchmove", "click", "contextmenu", "wheel"]) panou.addEventListener(e, (x) => x.stopPropagation(), { passive: true });   // panoul stă în scenă, dar nimic din el nu e o comandă a jocului
 
   function deschide(dinTastatura) {
-    if (deschis || distrus) return; if (!panou.isConnected) (buton.closest("#scena") || document.body).append(panou);
-    proba = trebuie(); deschis = true; if (!dinTastatura) buton.blur();   // altfel, după închidere, Space ar deschide panoul în loc să comande jocul
-    arata();                                                     // aici jocul poate pune pauză; muzica merge mai departe cât panoul e deschis
+    if (R.deschis || distrus) return; if (!panou.isConnected) (buton.closest("#scena") || document.body).append(panou);
+    R.deschide(); R.proba = trebuie(); if (!dinTastatura) buton.blur();   // altfel, după închidere, Space ar deschide panoul în loc să comande jocul
+    potriveste();                                                // aici jocul poate pune pauză; muzica merge mai departe cât panoul e deschis, iar dacă tăcea din cauza altei pagini, revine
     if (panou.showModal) panou.showModal(); else { panou.setAttribute("open", ""); $("pornita").focus(); }
     if (!dinTastatura) panou.focus();                            // cu mouse-ul sau cu degetul, focusul nu stă pe comutator: Space, apăsat din obișnuința jocului, ar opri muzica în toate jocurile
     const l = $("lista"), c = l.querySelector("[aria-current]"); l.scrollTop += c.getBoundingClientRect().top - l.getBoundingClientRect().top - (l.clientHeight - c.offsetHeight) / 2;   // numai lista: pe o fereastră scundă, scrollIntoView ar trage după ea toată foaia
     if (document.fullscreenElement) try { navigator.keyboard?.lock?.(["Escape"])?.catch(() => {}); } catch { /* Escape iese din tot ecranul, ca de obicei */ }
   }
   function inchide() { if (panou.close) panou.close(); else panou.removeAttribute("open"); laInchis(); }
-  function laInchis() { if (!deschis) return; deschis = proba = false; try { navigator.keyboard?.unlock?.(); } catch { /* nu era ținută */ } potriveste(); }
+  function laInchis() { if (!R.deschis) return; R.inchide(); try { navigator.keyboard?.unlock?.(); } catch { /* nu era ținută */ } potriveste(); }
   /** Cât panoul e deschis, tastele sunt ale lui: nu pornesc, nu opresc și nu mișcă jocul. Se prind înainte de codul jocului, oriunde ar fi focusul. */
   asculta("keydown", (e) => {
     if (e.repeat && e.key === "Enter" && (e.target === buton || panou.contains(e.target))) { e.preventDefault(); return e.stopPropagation(); }   // ținut apăsat, Enter ar deschide panoul și apoi ar tot comuta
-    if (!deschis) return; if (e.key === " " && !e.target.closest?.("button, input")) e.preventDefault();   // altfel derulează pagina de dedesubt
+    if (!R.deschis) return; if (e.key === " " && !e.target.closest?.("button, input")) e.preventDefault();   // altfel derulează pagina de dedesubt
     if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); inchide(); } else if (!e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation();
   }, { capture: true });
 
-  const mesaj = () => (tacut ? "Sunetul e oprit din butonul cu difuzor." : !S.pornita ? "Muzica e oprită." : !pornita() ? "Economisești date, deci muzica așteaptă să o ceri. O piesă are cam 2,5 MB." : imposibil ? "Muzica nu se poate asculta acum."
-    : S.volum === 0 ? "Volumul e la zero." : intrerupta ? "S-a oprit. Alege o piesă ca să continue." : canta() ? "Se aude acum" : rateuri > 2 || liber === Infinity ? "Muzica nu se poate asculta acum." : trebuie() ? "Se încarcă" : "Se aude odată cu jocul");
+  const AICI = "Aici e liniște: ai pornit muzica în altă pagină.";
+  const mesaj = () => (R.tacut ? "Sunetul e oprit din butonul cu difuzor." : !S.pornita || R.oprita ? "Muzica e oprită." : !pornita() ? "Economisești date, deci muzica așteaptă să o ceri. O piesă are cam 2,5 MB." : imposibil ? "Muzica nu se poate asculta acum."
+    : R.altundeva ? AICI : S.volum === 0 ? "Volumul e la zero." : R.intrerupta ? "S-a oprit. Alege o piesă ca să continue." : canta() ? "Se aude acum" : rateuri > 2 || liber === Infinity ? "Muzica nu se poate asculta acum." : trebuie() ? "Se încarcă" : "Se aude odată cu jocul");
   const pune1 = (e, text) => { if (e.textContent !== text) e.textContent = text; }; let vazut = "";
   /** Aduce butonul, panoul și tastele media la zi, apoi anunță jocul, dacă s-a schimbat ceva. */
   function arata() {
-    if (distrus) return; const da = pornita(), c = lista.curenta, k = canta(); buton.setAttribute("aria-label", da ? "Muzică, pornită" : "Muzică, oprită"); buton.setAttribute("aria-expanded", String(deschis)); buton.classList.toggle("mz-oprita", !da);
+    if (distrus) return; if (anunta()) return potriveste(LIN); const aiurea = pornita() && R.altundeva, da = pornita() && !aiurea, c = lista.curenta, k = canta();
+    buton.setAttribute("aria-label", aiurea ? "Muzică, aici tace: ai pornit-o în altă pagină" : da ? "Muzică, pornită" : "Muzică, oprită"); if (aiurea) buton.title = AICI; else buton.removeAttribute("title"); buton.setAttribute("aria-expanded", String(R.deschis)); buton.classList.toggle("mz-oprita", !da);
     $("pornita").setAttribute("aria-checked", String(da)); pune1($("pornita-text"), da ? "Pornită" : "Oprită"); $("amestecat").setAttribute("aria-pressed", String(S.amestecat)); pune1($("stare"), mesaj()); pune1($("acum"), piesa(c).titlu); panou.classList.toggle("mz-canta", k);
     const v = Math.round(S.volum * 100), r = $("volum"); if (Number(r.value) !== v) r.value = v; r.setAttribute("aria-valuetext", `${v}%`); r.style.setProperty("--v", `${v}%`); pune1($("volum-text"), `${v}%`);
     for (const { s, b, durata } of randuri) { if (s === c) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); pune1(durata, lista.lipsa.has(s) ? "nu se încarcă" : minute(piesa(s).secunde)); }
@@ -259,28 +341,30 @@ export function creeazaMuzica({ slug, radacina, piese, laSchimbare } = {}) {
   }
 
   /* ─── Pagina: fila ascunsă, rețeaua, gesturile, alte file ─── */
-  const reciteste = () => { const x = depozit.get(CHEIE); if (x === null || x === ultimText) return; ultimText = x; S = citesteSetari(x); lista.amesteca(S.amestecat); if (ac) volum.gain.setTargetAtTime(curba(S.volum), ac.currentTime, 0.03); };   // jucătorul le-a schimbat în alt joc
-  const laVedere = () => { if (!document.hidden) { reciteste(); intrerupta = false; } potriveste(); };
-  document.addEventListener("visibilitychange", laVedere, { signal: oprire.signal }); asculta("pageshow", (e) => { if (e.persisted) laVedere(); }); asculta("pagehide", taie);
-  asculta("storage", (e) => { if (e.key === CHEIE) { reciteste(); potriveste(); } }); asculta("online", () => { uita(); potriveste(); });
+  /** Setările s-au schimbat în altă pagină. De acolo muzica se poate opri și aici, dar nu se poate porni: asta cere un gest din pagina asta. */
+  const reciteste = () => { const x = depozit.get(CHEIE); if (x === null || x === ultimText) return; const era = pornita(); ultimText = x; S = citesteSetari(x); if (!era && pornita()) R.cedat = true; lista.amesteca(S.amestecat); if (ac) volum.gain.setTargetAtTime(curba(S.volum), ac.currentTime, 0.03); };
+  const laVedere = () => { if (plecata) return; semnal.deschide(); reciteste(); R.verifica(semnal.ultima()); if (!document.hidden && !inFundal) R.intrerupta = false; potriveste(); };   // cât a stat ascunsă sau înghețată, mesajele se pot pierde
+  for (const e of ["visibilitychange", "resume"]) document.addEventListener(e, laVedere, { signal: oprire.signal }); asculta("pageshow", (e) => { plecata = false; if (e.persisted) laVedere(); }); asculta("pagehide", () => { plecata = true; potriveste(); semnal.inchide(); });
+  asculta("storage", (e) => { if (e.key === CHEIE) { reciteste(); potriveste(); } else if (e.key === CHEIE_ORA) semnal.primeste(e.newValue); }); asculta("online", () => { uita(); potriveste(); });
   // un gest pornește ce a refuzat browserul să pornească singur: la prima pornire, după un apel, după întoarcerea în pagină
   asculta(["pointerup", "touchend", "keydown"], () => { if (!ac) return; if (!deblocat) { deblocat = true; if (!B.slug) B.el.load(); } if (trebuie() && (A.el.paused || ac.state !== "running")) potriveste(); }, { capture: true, passive: true });
 
   const M = {
     buton, panou, comenzi: U,
-    get stare() { const c = lista.curenta; return { canta: canta(), asteapta: trebuie() && !canta(), pornita: pornita(), volum: S.volum, amestecat: S.amestecat, piesa: c, titlu: piesa(c).titlu, panou: deschis }; },
-    porneste() { const altaSansa = (rateuri || liber || lista.lipsa.size) && ceas() - ratat > 3; if (altaSansa) uita(); if (inJoc && !intrerupta && !altaSansa) return; inJoc = true; proba = intrerupta = false; potriveste(); },
-    pauza() { if (!inJoc && (deschis || !proba)) return; inJoc = false; proba = proba && deschis; potriveste(); },
-    reia() { if (inJoc) return; inJoc = true; proba = deschis; intrerupta = false; potriveste(); },
-    taci(da) { da = !!da; if (da === tacut) return; tacut = da; if (!da) intrerupta = false; potriveste(true); },
+    get stare() { const c = lista.curenta; return { canta: canta(), asteapta: trebuie() && !canta(), pornita: pornita(), volum: S.volum, amestecat: S.amestecat, piesa: c, titlu: piesa(c).titlu, panou: R.deschis, altundeva: pornita() && R.altundeva }; },
+    porneste() { const altaSansa = (rateuri || liber || lista.lipsa.size) && ceas() - ratat > 3; if (altaSansa) { uita(); R.proba = false; } if (R.porneste() || altaSansa) potriveste(); },
+    pauza() { if (R.pauza()) potriveste(); },
+    reia() { if (R.reia()) potriveste(); },
+    taci(da) { if (R.taci(!!da)) potriveste(0.1); },
+    laOra: R.laOra,
     /** Coboară muzica la o treime pentru `ms` milisecunde, ca un efect important să se audă. Chemată din nou, o ține jos cât cere cea mai lungă. */
     atenueaza(ms = 400) { if (!ac || !trebuie()) return; const g = atenuare.gain, t = ac.currentTime; josPana = Math.max(josPana, t + ms / 1000); g.cancelScheduledValues(t); g.setTargetAtTime(0.33, t, 0.03); g.setTargetAtTime(1, josPana, 0.2); },
     distruge() {
-      if (distrus) return; if (deschis) inchide(); distrus = true; oprire.abort(); buton.remove(); panou.remove(); if (!ac) return; for (const x of [tPoarta, tPaza, tLiber]) clearTimeout(x); goleste(A); goleste(B); ac.onstatechange = null; ac.close().catch(() => {});
+      if (distrus) return; if (R.deschis) inchide(); distrus = true; oprire.abort(); semnal.inchide(); buton.remove(); panou.remove(); if (!ac) return; for (const x of [tPoarta, tPaza, tLiber]) clearTimeout(x); goleste(A); goleste(B); ac.onstatechange = null; ac.close().catch(() => {});
       const m = navigator.mediaSession; if (m) { m.metadata = null; m.playbackState = "none"; for (const ce of ["play", "pause", "previoustrack", "nexttrack"]) try { m.setActionHandler(ce, null); } catch { /* nu era pusă */ } }
     },
   };
-  vazut = JSON.stringify(M.stare); arata(); return M;
+  semnal.deschide(); vazut = JSON.stringify(M.stare); arata(); return M;
 }
 
 /* ─── Desenul panoului ─── */
