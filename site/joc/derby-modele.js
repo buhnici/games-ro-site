@@ -1,7 +1,7 @@
 // ==== Derby — jucătorii: un corp continuu pe 13 oase, animat din cod (v1, 24.12.2026) ====
 // Un singur desen de jucător, cu oasele trimise ca uniforme. Corpul fin vine din derby-jucator.bin, modelat de noi în Blender (fabrica/derby); dacă nu se încarcă, rămâne cel construit aici.
 // În spațiul modelului jucătorul privește spre +z, cu talpa la y = 0, înalt de 1,82 m.
-import * as THREE from "../lib/three-r188.js";
+import * as THREE from "../lib/three-r188-derby.js?v=1";
 import { clamp, lerp, treapta, mulberry32 } from "./derby.js?v=1";
 import { manaPortar } from "./derby-sim.js?v=1";
 

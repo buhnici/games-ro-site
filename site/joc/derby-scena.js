@@ -1,8 +1,8 @@
 // ==== Derby — stadionul, lumina, camera de televiziune (v1, 24.12.2026) ====
-// Totul e generat din cod. Biblioteca: three.js (MIT), găzduită local. Scena citește starea meciului, nu o schimbă.
-import * as THREE from "../lib/three-r188.js";
+// Iarba și cerul vin din fotografii Poly Haven (CC0), pregătite cu fabrica/derby/fotografii.sh; restul e generat din cod sau modelat de noi. Biblioteca: three.js (MIT), găzduită local. Scena citește starea meciului, nu o schimbă.
+import * as THREE from "../lib/three-r188-derby.js?v=1";
 import { mulberry32, clamp, lerp, treapta, LX, LZ, PO, R, fundPlasa } from "./derby.js?v=1";
-import { Fotbalist } from "./derby-modele.js?v=1";
+import { Fotbalist } from "./derby-modele.js?v=2";
 
 const V3 = THREE.Vector3, C = (h) => new THREE.Color(h);
 /** Momentele zilei: cer sus, cer jos, soare, putere, umbră cer, putere cer, elevație, azimut, expunere, nocturnă */
@@ -14,11 +14,17 @@ export const CER = {
 const ZG = `float hsh(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float zg(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*zg(p); p=p*2.03+vec2(17.1,-9.7); a*=.5; } return s; }`;
-const GAZON = `uniform float uUd,uZap; float dg(float d,float w){ float a=max(fwidth(d),.004); return (1.-smoothstep(w-a*.5,w+a*.5,abs(d)))*min(1.,w*2./a+.25); }
+const GAZON = (foto) => `${foto ? "#define FOTO\n" : ""}uniform sampler2D uIarba; uniform float uUd,uZap; float dg(float d,float w){ float a=max(fwidth(d),.004); return (1.-smoothstep(w-a*.5,w+a*.5,abs(d)))*min(1.,w*2./a+.25); }
 float linii(vec2 p){ vec2 q=abs(p); float w=.06,l=0.,ix=step(q.x,52.56),iz=step(q.y,34.06); l=max(l,dg(q.y-34.,w)*ix); l=max(l,dg(q.x-52.5,w)*iz); l=max(l,dg(p.x,w)*iz); l=max(l,dg(length(p)-9.15,w)); l=max(l,1.-smoothstep(.11,.16,length(p)));
  float u=52.5-q.x, in2=step(-.06,u); l=max(l,dg(q.y-20.16,w)*in2*step(u,16.56)); l=max(l,dg(u-16.5,w)*step(q.y,20.22)); l=max(l,dg(q.y-9.16,w)*in2*step(u,5.56)); l=max(l,dg(u-5.5,w)*step(q.y,9.22)); l=max(l,1.-smoothstep(.11,.16,length(vec2(u-11.,q.y)))); l=max(l,dg(length(vec2(u-11.,q.y))-9.15,w)*step(16.5,u)); l=max(l,dg(length(vec2(u,q.y-34.))-1.,w)*in2*step(q.y,34.)); return l; }
 vec3 gazon(vec2 p,float ap){ float n1=fb(p*.07),n2=fb(p*.6+9.),n3=mix(.5,zg(p*6.),ap),n4=mix(.5,zg(p*vec2(29.,17.)),ap*ap); float T=step(abs(p.x),56.)*step(abs(p.y),37.5);
- float a=smoothstep(-.05,.05,sin((p.x)*3.14159/5.25)), b=smoothstep(-.05,.05,sin((p.y+2.83)*3.14159/5.667)); vec3 c=mix(vec3(.050,.128,.030),vec3(.082,.190,.044),mix(.5,a*.72+b*.28,T)); c*=.74+.26*n1+.18*n2+.16*n3+.16*n4;
+ float a=smoothstep(-.05,.05,sin((p.x)*3.14159/5.25)), b=smoothstep(-.05,.05,sin((p.y+2.83)*3.14159/5.667)); vec3 c=mix(vec3(.050,.128,.030),vec3(.082,.190,.044),mix(.5,a*.72+b*.28,T));
+#ifdef FOTO
+ vec3 f1=texture2D(uIarba,p/1.6).rgb/.22, f2=texture2D(uIarba,mat2(.83,.56,-.56,.83)*p/6.7).rgb/.22; c*=(.84+.26*n1+.18*n2)*mix(vec3(1.),f1,.9)*mix(1.,f2.g,.3);
+#else
+ c*=.74+.26*n1+.18*n2+.16*n3+.16*n4;
+#endif
+
  float uz=smoothstep(5.5,.6,length(vec2((52.5-abs(p.x)-3.)*.8,p.y)))*.55; c=mix(c,vec3(.17,.16,.07),clamp(uz*(n2*1.5-.25),0.,.6)); c=mix(c,vec3(.70,.76,.84)*(.85+.15*n3),uZap*smoothstep(.28,.62,n2+.3*n1)*.80);
  c=mix(c,uZap>.5?vec3(.75,.16,.05):vec3(.80,.84,.80),linii(p)*(.86+.14*n3)*.95); return c*(1.-.22*uUd); }`;
 
@@ -32,6 +38,18 @@ function banda(profil, plat = true) {
 }
 const LIT = { A: "0E11111F111111", B: "1E11111E11111E", C: "0F10101010100F", D: "1E11111111111E", E: "1F10101E10101F", F: "1F10101E101010", G: "0F10101311110F", H: "1111111F111111", I: "0E04040404040E", J: "0702020202120C", K: "11121418141211", L: "1010101010101F", M: "111B1515111111", N: "11191513111111", O: "0E11111111110E", P: "1E11111E101010", R: "1E11111E141211", S: "0F10100E01011E", T: "1F040404040404", U: "1111111111110E", V: "11111111110A04", Y: "11110A04040404", Z: "1F01020408101F", ".": "00000000000C0C", "1": "040C040404040E", " ": "00000000000000" };
 
+/** Fotografiile: gazonul (se repetă la 1,6 m) și cerul de zi, de apus și de noapte (0–72° peste orizont, soarele la mijloc). Ce lipsește rămâne desenat din cod. */
+const FOTO = {};
+export async function incarcaFotografii(mic = false) {
+  const una = async (cheie, nume) => {
+    const r = await fetch(new URL(`./derby-${nume}.webp?v=1`, import.meta.url)); if (!r.ok) throw new Error(`${nume}: ${r.status}`);
+    const img = new Image(), u = URL.createObjectURL(await r.blob()); img.src = u; await img.decode(); URL.revokeObjectURL(u);
+    const t = new THREE.Texture(img), iarba = cheie === "iarba"; t.colorSpace = "srgb"; t.wrapS = 1000; t.wrapT = iarba ? 1000 : 1001;
+    if (iarba) t.anisotropy = mic ? 4 : 8; else { t.generateMipmaps = false; t.minFilter = 1006; }
+    t.needsUpdate = true; FOTO[cheie] = t;
+  };
+  const l = await Promise.allSettled([una("iarba", "iarba"), ...["zi", "apus", "noapte"].map((z) => una(z, `cer-${z}${mic ? "-mic" : ""}`))]), rau = l.find((x) => x.status === "rejected"); if (rau) throw rau.reason;
+}
 /** Piesele de stadion modelate în Blender (fabrica/derby/stadion.py): poarta, banca, acoperișul, scaunul, spectatorii. */
 let ST = null;
 export async function incarcaStadion(url = new URL("./derby-stadion.bin?v=1", import.meta.url)) {
@@ -45,7 +63,7 @@ export function creeazaScena(canvas, opt) {
   const { cer = "noapte", vreme = "senin", kituri, echipe, stadion = {}, mobil = false, calitate = 2, seed = 1 } = opt, K = CER[cer], ploua = vreme === "ploaie", ninge = vreme === "ninsoare", rnd = mulberry32(seed * 31 + 7);
   const renderer = opt.renderer || new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = K.ex * (ploua ? .92 : 1); renderer.shadowMap.enabled = calitate > 0; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.setClearColor(C(K.jos));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .3, 900), el = K.el * Math.PI / 180, az = K.az * Math.PI / 180, dirS = new V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize();
-  const U = { uTimp: { value: 0 }, uUd: { value: ploua ? 1 : 0 }, uZap: { value: ninge ? 1 : 0 }, uN: { value: K.n }, uBuc: { value: 0 }, uA1: { value: C(kituri[0].tri) }, uA2: { value: C(kituri[0].det) }, uB1: { value: C(kituri[1].tri) }, uB2: { value: C(kituri[1].det) }, uCeata: { value: C(K.jos) }, uSus: { value: C(K.sus) }, uSoare: { value: dirS }, uPl: { value: new V3(0, 1, 0) }, uPlF: { value: 0 }, uScaun: { value: C(stadion.scaun || "#27406e") }, uLed: { value: C(stadion.led || "#ffcf3a") } };
+  const U = { uTimp: { value: 0 }, uUd: { value: ploua ? 1 : 0 }, uZap: { value: ninge ? 1 : 0 }, uN: { value: K.n }, uBuc: { value: 0 }, uA1: { value: C(kituri[0].tri) }, uA2: { value: C(kituri[0].det) }, uB1: { value: C(kituri[1].tri) }, uB2: { value: C(kituri[1].det) }, uCeata: { value: C(K.jos) }, uSus: { value: C(K.sus) }, uSoare: { value: dirS }, uPl: { value: new V3(0, 1, 0) }, uPlF: { value: 0 }, uScaun: { value: C(stadion.scaun || "#27406e") }, uLed: { value: C(stadion.led || "#ffcf3a") }, uIarba: { value: FOTO.iarba || null }, uCerF: { value: FOTO[cer] || null } };
   const mat = (m, { capV = "", vert = "", capF = "", frag = "", dupa = "" }) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vLume; uniform float uTimp,uBuc,uPlF; uniform vec3 uPl;\n${capV}`).replace("#include <begin_vertex>", `#include <begin_vertex>\n${vert}`).replace("#include <project_vertex>", "#include <project_vertex>\n{ vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvLume=(modelMatrix*q).xyz; }"); s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vLume; uniform float uTimp,uBuc,uN; uniform vec3 uCeata,uSoare;\n${ZG}\n${capF}`).replace("#include <color_fragment>", `#include <color_fragment>\n${frag}`).replace("#include <opaque_fragment>", `${dupa}\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => capV + vert + capF + frag + dupa; return m; };
   const pune = (g, m, umbra = false) => { const o = new THREE.Mesh(g, m); o.castShadow = umbra; o.receiveShadow = true; scene.add(o); return o; };
 
@@ -54,10 +72,15 @@ export function creeazaScena(canvas, opt) {
   const hemi = new THREE.HemisphereLight(C(K.hc), C(K.hs), K.h * (ploua ? 1.2 : 1)), contra = new THREE.DirectionalLight(C(K.n > .5 ? "#cfdcff" : K.hc), K.n > .5 ? 1.25 : .5); contra.position.set(-dirS.x * 40, 34, -dirS.z * 60 - 10); scene.add(soare, soare.target, hemi, contra);
 
   /* ─── Cerul ─── */
-  { const g = new THREE.SphereGeometry(700, 24, 14), o = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }", fragmentShader: `varying vec3 vD; uniform vec3 uSus,uCeata,uSoare; uniform float uTimp,uN,uUd; ${ZG}\nvoid main(){ vec3 d=normalize(vD); vec3 c=mix(uCeata,uSus,smoothstep(0.,.55,d.y)); if(d.y>.01){ vec2 p=d.xz/(d.y+.2); float n=fb(p*1.3+uTimp*.004); c=mix(c,mix(vec3(1.),uSus*2.+.05,uN),smoothstep(.45,.8,n+uUd*.35)*smoothstep(.02,.25,d.y)*mix(.6,.35,uN)); } c+=pow(max(dot(d,uSoare),0.),60.)*(1.-uN)*.6; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); o.renderOrder = -9; o.frustumCulled = false; scene.add(o); }
+  { const g = new THREE.SphereGeometry(700, 24, 14), o = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: "varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }", fragmentShader: FOTO[cer] ? `varying vec3 vD; uniform vec3 uCeata,uSoare; uniform float uTimp,uN,uUd,uZap; uniform sampler2D uCerF;
+void main(){ vec3 d=normalize(vD); vec2 q=vec2(.5+(atan(d.z,d.x)-atan(uSoare.z,uSoare.x))/6.28318+uTimp*.00006,clamp(asin(clamp(d.y,-1.,1.))/1.25664,.003,.997)); vec3 c=texture2D(uCerF,q).rgb; float l=dot(c,vec3(.21,.72,.07));
+ c*=${{ zi: "vec3(1.45,1.42,1.40)", apus: "vec3(1.30,.86,.72)", noapte: "vec3(.085,.12,.24)" }[cer]}; ${cer === "apus" ? "c=max(mix(vec3(dot(c,vec3(.21,.72,.07))),c,1.7),0.); c+=vec3(.62,.24,.05)*pow(max(dot(normalize(d*vec3(1.,.55,1.)),normalize(uSoare*vec3(1.,.3,1.))),0.),5.);" : ""} c+=step(.9,uN)*vec3(.05,.07,.12)*exp(-max(d.y,0.)*9.); c=mix(c,uCeata*(.72+.42*l),max(uUd*.88,uZap*.7)); gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` : `varying vec3 vD; uniform vec3 uSus,uCeata,uSoare; uniform float uTimp,uN,uUd; ${ZG}\nvoid main(){ vec3 d=normalize(vD); vec3 c=mix(uCeata,uSus,smoothstep(0.,.55,d.y)); if(d.y>.01){ vec2 p=d.xz/(d.y+.2); float n=fb(p*1.3+uTimp*.004); c=mix(c,mix(vec3(1.),uSus*2.+.05,uN),smoothstep(.45,.8,n+uUd*.35)*smoothstep(.02,.25,d.y)*mix(.6,.35,uN)); } c+=pow(max(dot(d,uSoare),0.),60.)*(1.-uN)*.6; gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); o.renderOrder = -9; o.frustumCulled = false; scene.add(o); }
 
   /* ─── Gazonul ─── */
-  { const g = new THREE.PlaneGeometry(260, 220); g.rotateX(-Math.PI / 2); pune(g, mat(new THREE.MeshPhongMaterial({ shininess: ploua ? 50 : 5, specular: ploua ? 0x5b6670 : 0x0b0f08 }), { capF: GAZON, frag: "{ float d=length(vLume-cameraPosition); diffuseColor.rgb=gazon(vLume.xz,1.-smoothstep(18.,75.,d)); vec2 q=abs(vLume.xz)-vec2(56.5,38.); float af=smoothstep(0.,.05,max(q.x,q.y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.075,.07)*(.8+.3*zg(vLume.xz*3.)),af); }", dupa: ploua ? "{ vec3 v=normalize(vLume-cameraPosition); float b=smoothstep(.42,.80,fb(vLume.xz*.2+3.)); float f=.05+.9*pow(1.-abs(v.y),4.); outgoingLight=mix(outgoingLight,uCeata*1.4+vec3(.35)*uN*pow(zg(vLume.xz*.7+uTimp),3.),f*(.13+.30*b)); }" : "" })); }
+  { const g = new THREE.PlaneGeometry(260, 220); g.rotateX(-Math.PI / 2); pune(g, mat(new THREE.MeshPhongMaterial({ shininess: ploua ? 50 : 5, specular: ploua ? 0x5b6670 : 0x0b0f08 }), { capF: GAZON(!!FOTO.iarba), frag: "{ float d=length(vLume-cameraPosition); diffuseColor.rgb=gazon(vLume.xz,1.-smoothstep(18.,75.,d)); vec2 q=abs(vLume.xz)-vec2(56.5,38.); float af=smoothstep(0.,.05,max(q.x,q.y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.075,.07)*(.8+.3*zg(vLume.xz*3.)),af); }", dupa: ploua ? "{ vec3 v=normalize(vLume-cameraPosition); float b=smoothstep(.42,.80,fb(vLume.xz*.2+3.)); float f=.05+.9*pow(1.-abs(v.y),4.); outgoingLight=mix(outgoingLight,uCeata*1.4+vec3(.35)*uN*pow(zg(vLume.xz*.7+uTimp),3.),f*(.13+.30*b)); }" : "" })); }
 
   let niv = calitate; const oameni = [];
   /** Materialul pieselor din Blender: culoarea și umbra coaptă vin din vârfuri; peste 1 înseamnă lampă aprinsă noaptea. */

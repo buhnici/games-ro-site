@@ -1,11 +1,11 @@
 // ==== Derby — pagina: comenzi, desfășurarea meciului, reluări, meniuri (v1, 24.12.2026) ====
-import * as THREE from "../lib/three-r188.js";
+import * as THREE from "../lib/three-r188-derby.js?v=1";
 import { GamesRO } from "/shell.js";
 import { DT, LX, LZ, clamp, lerp } from "./derby.js?v=1";
 import * as M from "./derby-sim.js?v=1";
 import * as E from "./derby-echipe.js?v=1";
-import { creeazaScena, incarcaStadion } from "./derby-scena.js?v=1";
-import { incarcaModele } from "./derby-modele.js?v=1";
+import { creeazaScena, incarcaStadion, incarcaFotografii } from "./derby-scena.js?v=2";
+import { incarcaModele } from "./derby-modele.js?v=2";
 import { Sunet } from "./derby-sunet.js?v=1";
 
 const $ = (id) => document.getElementById(id), scena = $("scena"), ctx = $("strat").getContext("2d"), CHEIE = "derby1", SLUG = "derby";
@@ -201,7 +201,7 @@ function final() {
 const cfgDin = ({ a, b, oaspete, nivel, minute, vreme, cer, eliminatoriu, sit, tip, prov, zi, seed }) => ({ a, b, oaspete, nivel, minute, vreme, cer, eliminatoriu, sit, tip, prov, zi, seed });
 $("b-pauza").addEventListener("click", pauza); document.addEventListener("visibilitychange", () => { if (document.hidden) { pauza(); Sunet.ac?.suspend(); } else if (Sunet.ac) Sunet.ac.resume(); ultim = performance.now(); });
 $("c").addEventListener("webglcontextlost", (e) => { e.preventDefault(); oprit = true; ecran('<h2>Imaginea s-a oprit</h2><p style="margin-top:8px">Telefonul sau browserul a închis grafica 3D. Progresul e salvat.</p><div class="rand"><button class="btn prim" type="button" data-a="din">Reîncarcă pagina</button></div>', { din: () => location.reload() }); });
-Sunet.porneste(P.sunet); await Promise.all([incarcaModele(), incarcaStadion()].map((p) => p.catch((e) => console.warn("Derby: rămân modelele simple.", e.message))));
+Sunet.porneste(P.sunet); await Promise.all([incarcaModele(), incarcaStadion(), incarcaFotografii(MOBIL)].map((p) => p.catch((e) => console.warn("Derby: rămâne grafica simplă.", e.message))));
 try { fundal(); acasa(); requestAnimationFrame(bucla); } catch (e) { console.error(e); ecran('<a class="logo" href="/">GAMES<span>.ro</span></a><h2>Derby nu poate porni aici</h2><p style="margin-top:8px">Browserul nu oferă grafică 3D (WebGL 2). Încearcă un browser actualizat sau alt dispozitiv.</p>'); }
 // Fereastră de urmărire pentru testele automate; nu schimbă nimic în joc.
 globalThis.__derby = { get S() { return S; }, get stare() { return stare; }, get cmd() { return ultC; }, get rel() { return !!rel; }, get P() { return P; }, get Z() { return Z; }, get info() { return rend?.info.render; } };
