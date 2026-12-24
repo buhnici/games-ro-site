@@ -1,8 +1,11 @@
-// ==== GAMES.ro — radioul de pe homepage (v1, 24.12.2026) ====
+// ==== GAMES.ro — radioul de pe homepage (v2, 24.12.2026) ====
 // Fâșia, playlisturile și lista pieselor. Sunetul îl face joc/muzica.js, iar piesele vin din joc/muzica-piese.js: aici nu e alt player și nici altă listă.
 // Se montează în <div id="radio">, din rândul pus de fabrica/grafica/pune-radioul.mjs. Rândul ține locul liber (5,75rem) și îl strânge dacă fișierul ăsta lipsește sau dă eroare.
 // Partea care nu atinge pagina se testează în Node: games/teste/radio.test.mjs.
 import { PIESE, PLAYLISTURI } from "./joc/muzica-piese.js?v=1";
+
+/** Radioul cântă mai departe când omul trece în altă filă sau blochează ecranul? Singurul loc de schimbat; hotărăște George. Cu `true`, pe iPhone nu mai respectă comutatorul de liniște și oprește muzica din alte programe. */
+const IN_FUNDAL = false;
 
 const piesa = (slug) => PIESE.find((p) => p.slug === slug);
 const depozit = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* ține minte doar pagina asta */ } } };
@@ -25,43 +28,43 @@ export const cuprins = (l) => `${l.piese.length} piese, ${Math.round(l.piese.red
 /** Lasă browserul sunetul să pornească acum? Un element gol primește refuzul pe loc, fără să ceară ceva de pe rețea. */
 function areVoie() { const a = document.createElement("audio"), p = a.play(); a.pause(); return p ? p.then(() => true, (e) => e.name !== "NotAllowedError") : Promise.resolve(true); }
 
-export function monteaza(loc, aduce = () => import("./joc/muzica.js?v=1")) {
+export function monteaza(loc, aduce = () => import("./joc/muzica.js?v=2")) {
   document.head.append(Object.assign(document.createElement("style"), { textContent: STIL })); loc.innerHTML = MARCAJ;
   const r = loc.firstElementChild, $ = (x) => r.querySelector(`[data-rd=${x}]`), pune = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   let L = playlistDin(depozit.get(CHEIE));
   let muzica = null, M = null, cerut = null;                     // modulul, playerul lui și cererea lor
   let vrea = false;                                              // omul a pornit radioul; nimic altceva nu îl pornește, nici la întoarcerea în pagină. Cât e pus, butonul arată pauză și oprește
-  let coada = [];                                                // ce a cerut până să vină muzica.js: „înainte”, o piesă
-  let volumCerut = null, mesaj = "", ceasuri = [], canal = null, deLa = 0;
+  let coada = [], apasat = 0;                                    // ce a cerut până să vină muzica.js, „înainte” sau o piesă, și când a apăsat ultima dată
+  let volumCerut = null, mesaj = "", ceasuri = [];
 
   /* Playerul: codul vine când radioul se apropie de ecran, dar nu face și nu cere nimic sonor până la un gest. */
-  const fa = () => muzica.creeazaMuzica({ piese: L.piese, laSchimbare: laMuzica });
+  const fa = () => muzica.creeazaMuzica({ piese: L.piese, laSchimbare: laMuzica, inFundal: IN_FUNDAL });
   const adu = () => (cerut ??= aduce().then((m) => { muzica = m; M = fa(); if (volumCerut !== null) M.comenzi.volum(volumCerut); }).then(aVenit, () => { cerut = null; if (vrea) opreste(NU_MERGE); }));
   /** Omul a apăsat înainte să vină codul. Chrome pornește și acum; iPhone-ul cere încă o apăsare, iar atunci radioul stă oprit și o spune. */
   async function aVenit() {
     if (vrea && !(await areVoie())) { const c = coada; opreste("Mai apasă o dată."); coada = c; }
-    if (vrea) porneste(null, mesaj); else arata();
+    if (vrea) porneste(null, mesaj, apasat); else arata();
   }
 
-  /** Pornește, în gestul care a cerut-o. `ce(comenzi)` alege întâi piesa, ca să nu se descarce și cea dinainte. */
-  function porneste(ce, text) {
-    if (!M) { vrea = true; if (ce) coada.push(ce); spune("Se încarcă…"); adu(); return arata(); }
+  /** Pornește, în gestul care a cerut-o. `ce(comenzi)` alege întâi piesa, ca să nu se descarce și cea dinainte. `ora` = când a apăsat omul, dacă playerul a venit abia după aceea: o pagină pornită între timp cântă mai departe. */
+  function porneste(ce, text, ora) {
+    if (!M) { vrea = true; apasat = Date.now(); if (ce) coada.push(ce); spune("Se încarcă…"); adu(); return arata(); }
     const cereri = ce ? [ce] : coada; coada = []; spune(text);   // fiecare cerere are răbdarea ei, de la capăt
-    vrea = false; for (const f of cereri) f(M.comenzi); if (!M.stare.pornita) M.comenzi.comuta(true);   // cât durează comenzile, laMuzica nu are ce judeca
-    M.porneste(); const s = M.stare; if (!s.canta && !s.asteapta && s.volum > 0 && !document.hidden) return opreste(NU_MERGE);   // browser fără Web Audio
-    vrea = true; laMuzica(s); if (!vrea) return;
-    try { canal ??= Object.assign(new BroadcastChannel(CHEIE), { onmessage: (e) => { if (e.data > deLa) opreste(); } }); canal.postMessage(deLa = Date.now() + Math.random()); } catch { /* browser vechi: fiecare filă pe cont propriu */ }   // cântă ultima pornită; ora desparte două file pornite odată, care altfel s-ar opri una pe alta
+    const cere = () => { for (const f of cereri) f(M.comenzi); if (!M.stare.pornita) M.comenzi.comuta(true); M.porneste(); };
+    vrea = false; if (ora && M.laOra) M.laOra(ora, cere); else cere();   // cât durează comenzile, laMuzica nu are ce judeca; muzica.js v1 nu are laOra
+    const s = M.stare; if (s.altundeva) return opreste(ALTUNDEVA); if (!s.canta && !s.asteapta && s.volum > 0 && !document.hidden) return opreste(NU_MERGE);   // browser fără Web Audio
+    vrea = true; laMuzica(s);
   }
   /** Pauza radioului, nu a muzicii în general: setarea din gro:muzica rămâne pornită, deci jocurile cântă mai departe. */
   function opreste(de) { vrea = false; coada = []; M?.pauza(); spune(de); arata(); }
   function comuta() { if (vrea) opreste(); else porneste(); }
 
-  /** Vine din muzica.js la orice schimbare. Dacă a tăcut fără noi (căști scoase, oprită din alt joc), se oprește și radioul: așa nu mai pornește singur. */
+  /** Vine din muzica.js la orice schimbare. Dacă a tăcut fără noi (căști scoase, oprită din alt joc, muzică pornită în altă pagină), se oprește și radioul: așa nu mai pornește singur. */
   function laMuzica(s) {
     if (vrea) {
       tasteMedia();
       if (s.canta) spune(); else if (s.asteapta) { if (!ceasuri.length) ceasuri = [setTimeout(() => { mesaj = "Se încarcă…"; arata(); }, 1200), setTimeout(() => opreste(NU_MERGE), 30000)]; }
-      else if (s.volum === 0) spune("Volumul e la zero."); else return opreste();
+      else if (s.altundeva) return opreste(ALTUNDEVA); else if (s.volum === 0) spune("Volumul e la zero."); else return opreste();
     }
     arata();
   }
@@ -104,8 +107,8 @@ export function monteaza(loc, aduce = () => import("./joc/muzica.js?v=1")) {
   $("amestecat").addEventListener("click", () => adu().then(() => { M?.comenzi.amesteca(!M.stare.amestecat); arata(); }));
   $("deschide").addEventListener("click", () => { const da = r.classList.toggle("rd-deschis"); $("panou").hidden = !da; $("deschide").setAttribute("aria-expanded", String(da)); });
   r.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter" && e.target.closest("button")) e.preventDefault(); });   // ținut apăsat, Enter ar tot porni și opri
-  document.addEventListener("visibilitychange", () => { if (document.hidden && vrea) opreste(); });
-  addEventListener("pagehide", () => { if (vrea) opreste(); canal?.close(); canal = null; });   // un canal deschis poate ține pagina în afara memoriei de „înapoi”
+  document.addEventListener("visibilitychange", () => { if (document.hidden && vrea && !IN_FUNDAL) opreste(); });
+  addEventListener("pagehide", () => { if (vrea) opreste(); });
 
   for (const e of ["pointerenter", "pointerdown", "focusin"]) r.addEventListener(e, adu, { once: true, passive: true });
   const aproape = new IntersectionObserver((e) => { if (!e.at(-1).isIntersecting) return; aproape.disconnect(); if (window.requestIdleCallback) requestIdleCallback(adu, { timeout: 3000 }); else setTimeout(adu, 1200); }, { rootMargin: "50%" });
@@ -115,7 +118,7 @@ export function monteaza(loc, aduce = () => import("./joc/muzica.js?v=1")) {
 }
 
 /* ─── Desenul ─── */
-const NU_MERGE = "Muzica nu se poate asculta\u00a0acum.";
+const NU_MERGE = "Muzica nu se poate asculta\u00a0acum.", ALTUNDEVA = "Ai pornit muzica în altă\u00a0pagină.";
 // linia iconițelor iese pe ecran la vreo 1,75 px, ca la iconițele din carduri (1,6–1,9)
 const svg = (d, m = 24) => `<svg viewBox="0 0 ${m} ${m}" fill="none" stroke="currentColor" stroke-width="${m === 48 ? 2.2 : 1.75}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 const MARCAJ = `<section class="rd" aria-labelledby="rd-titlu">
