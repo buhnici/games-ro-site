@@ -387,14 +387,14 @@ body{
 <script type="module">
   import { GamesRO } from "/shell.js";
 
-  /* Z5: o mențiune de produs în ticker (text, discret, cu beacon prin ads.php) */
+  /* Z5: o mențiune de produs în ticker (text, discret, cu beacon prin ads.php; text/plain = cerere simplă, fără preflight CORS) */
   fetch("https://comedia.ro/ads/ads.php?zone=ticker&site=games.ro")
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!d || !d.creative || !d.creative.price) return;
       const t = ` » Testat pe GB.ro: ${d.creative.title} — ${d.creative.price} `;
       document.querySelectorAll(".ticker-content").forEach((el) => { el.textContent += t; });
-      navigator.sendBeacon("https://comedia.ro/ads/ads.php", new Blob([JSON.stringify({ e: "imp", zone: "ticker", cid: d.cid })], { type: "application/json" }));
+      navigator.sendBeacon("https://comedia.ro/ads/ads.php", new Blob([JSON.stringify({ e: "imp", zone: "ticker", cid: d.cid })], { type: "text/plain" }));
     })
     .catch(() => {});
 
