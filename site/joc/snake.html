@@ -214,9 +214,13 @@ button{font:inherit;color:var(--text)}
 /* telefon culcat: la final scorul e în panou, deci bordul îi lasă locul */
 .l-scund.l-lat .panou{top:auto;transform:none;bottom:calc(10px + env(safe-area-inset-bottom));width:clamp(132px,calc(var(--tx0) - 22px - env(safe-area-inset-left)),330px)}.l-scund.l-lat .panou-titlu{font-size:20px}.l-scund.l-lat .panou-scor{font-size:30px}.l-scund :is(.comenzi,.panou-recolta){display:none}
 /* fâșia rămasă la vedere e mai scundă decât panoul: se strânge pe un rând */
-.scena.l-scurt .panou{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;width:min(540px,calc(100% - 24px));padding:7px 12px}
-.scena.l-scurt.l-lat .panou{width:min(540px,calc(100% - 136px))}
-.scena.l-scurt .panou-titlu{font-size:19px}.scena.l-scurt .panou-scor{margin:0;font-size:32px}.scena.l-scurt .panou-record{margin:0;font-size:15px}.scena.l-scurt .panou-recolta{display:none}.scena.l-scurt .panou-btn{margin:0;flex-wrap:nowrap}
+#ecran-final.l-scurt .panou{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;width:min(540px,calc(100% - 24px));padding:7px 12px}
+.l-lat #ecran-final.l-scurt .panou{width:min(540px,calc(100% - 136px))}
+#ecran-final.l-scurt .panou-titlu{font-size:19px}#ecran-final.l-scurt .panou-scor{margin:0;font-size:32px}#ecran-final.l-scurt .panou-record{margin:0;font-size:15px}#ecran-final.l-scurt .panou-recolta{display:none}#ecran-final.l-scurt .panou-btn{margin:0;flex-wrap:nowrap}
+/* recomandarea (./recomandare.js), sub butoane: o plăcuță cu colțurile lor, dar mai stinsă decât ele; în panourile pe un rând stă pe rândul ei. Locul panoului îl caută tot `panoul`, din scriptul scenei */
+.panou .reco{flex:1 0 100%;--reco-linie:rgba(251,240,220,.28);--reco-fond:rgba(251,240,220,.06);--reco-text:#f0e2ca;--reco-colt:12px}
+.panou .reco-titlu{font-family:var(--font-display);font-size:17px;color:var(--crem)}.panou .reco.mic .reco-titlu{font-size:16px}.panou :is(.reco-et,.reco-text){text-wrap:balance}.l-ingust .panou .reco-leg{padding-left:8px;padding-right:0}.l-ingust .panou .reco-et{letter-spacing:0}.l-ingust .panou .reco.mic .reco-titlu{font-size:15px}
+#ecran-final.indesat .panou{padding-top:4px;padding-bottom:6px}#ecran-final.indesat .panou-titlu{line-height:1}#ecran-final.indesat .panou-scor{line-height:.88}#ecran-final.indesat .panou-record{margin-top:0;line-height:1.2}#ecran-final.indesat .panou-record.nou{line-height:1}#ecran-final.indesat .panou-btn{margin-top:6px}#ecran-final.indesat .btn{min-height:44px}#ecran-final.indesat .reco{margin-top:5px}
 /* prima vizită: cât bannerul stă peste scenă, din bloc rămâne ce încape deasupra lui */
 .l-fara-nota .bloc :is(.ecran-nota,.comenzi){display:none}
 .l-doar-buton .bloc .zis{display:none}
@@ -226,7 +230,8 @@ button{font:inherit;color:var(--text)}
 /* telefon culcat, în pagină: antetul se strânge, ca tabla să intre toată pe ecran */
 @media (max-height:520px) and (min-width:560px){
   .scena{height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:290px;clear:both}
-  .console{padding-top:8px}.console-header{padding:6px 16px;margin-bottom:6px}.game-title{float:left;margin:0;font-size:1.15rem;line-height:28px}.bord{justify-content:flex-end;margin:0 0 6px;padding:0;height:28px;align-items:center}
+  /* pe iPhone, textele ies de sub insulă și din marginea sigură; în rest marginile sunt 0 */
+  .console{padding-top:8px}.console-header{padding:6px max(16px,max(0px,calc(env(safe-area-inset-right,0px) - var(--space-3)))) 6px max(16px,max(0px,calc(env(safe-area-inset-left,0px) - var(--space-3))));margin-bottom:6px}.game-title{float:left;margin:0 0 0 max(0px,calc(env(safe-area-inset-left,0px) - var(--space-3)));font-size:1.15rem;line-height:28px}.bord{justify-content:flex-end;margin:0 0 6px;padding:0 max(0px,calc(env(safe-area-inset-right,0px) - var(--space-3))) 0 0;height:28px;align-items:center}
 }
 </style>
 <script defer src="/consimtamant.js"></script></head>
@@ -288,15 +293,17 @@ button{font:inherit;color:var(--text)}
         var b = el("gro-consimtamant"), h = s.clientHeight, mare = s.classList.contains("mare"), sus = s.getBoundingClientRect().top + s.clientTop + (window.scrollY || 0) + 8, peBanner = b && !mare ? b.getBoundingClientRect().top - sus : h, cere = function (e) { return e.offsetTop + e.offsetHeight * (s.classList.contains("l-lat") ? 0.5 : 1); };
         ["l-fara-nota", "l-doar-buton"].forEach(function (k) { clasa(k, false); }); var e = el("bloc"), liber = mare ? peBanner : Math.min(peBanner, innerHeight - sus);
         if (e && e.offsetHeight) { px("--urca", 0); if (liber < h) { if (e.offsetHeight > liber - 8) clasa("l-fara-nota", true); if (e.offsetHeight > liber - 8) clasa("l-doar-buton", true); var jos = cere(e); px("--urca", Math.min(Math.max(0, jos - liber), Math.max(0, jos - e.offsetHeight - 6))); } }
-        panoul();
+        if (window.snakeReclama) window.snakeReclama.potriveste(); else panoul();   // cu cartonașul legat, tot `panoul` se cheamă, dar prin el
         if (privitor) privitor.takeRecords();   // clasele puse chiar acum nu cer încă o așezare: altfel s-ar chema la nesfârșit
       }
-      /** Panoul de final stă lângă tablă, acolo unde îl pune stilul. Dacă în locul acela ar fi sub banner, sub marginea ferestrei, peste butoane sau peste capul șarpelui, trece în primul loc bun; dacă nu e niciunul, în cel mai depărtat de cap. Unde e capul, în metri, scrie pagina la sfârșitul partidei (data-cap). */
-      function panoul() {
-        var e = s.querySelector(".panou"); if (!e || !e.offsetHeight || !C) return; e.style.cssText = ""; clasa("l-scurt", false);
+      /** Panoul de final stă lângă tablă, acolo unde îl pune stilul. Dacă în locul acela ar fi sub banner, sub marginea ferestrei, peste butoane sau peste capul șarpelui, trece în primul loc bun; dacă nu e niciunul, în cel mai depărtat de cap. Unde e capul, în metri, scrie pagina la sfârșitul partidei (data-cap).
+       * Cu `reco` (cartonașul de recomandare, pus sub butoane), locul se caută întâi fără el, apoi `cuCartonas` îi face loc. Întoarce `true` dacă a încăput; altfel cartonașul e ascuns și panoul stă exact cum stătea fără el.
+       * Clasa `l-scurt` stă pe ecranul de final, nu pe scenă: pe scenă, orice clasă schimbată cere încă o așezare, deci s-ar chema la nesfârșit. */
+      function panoul(reco) {
+        var e = s.querySelector(".panou"), f = e && e.parentNode; if (!e || !e.offsetHeight || !C) return false; if (reco) reco.hidden = true; e.style.cssText = ""; f.classList.remove("l-scurt", "indesat");
         var r = s.getBoundingClientRect(), X = r.left + s.clientLeft, Y = r.top + s.clientTop, w = s.clientWidth, h = s.clientHeight, b = el("gro-consimtamant"), mare = s.classList.contains("mare"), fund = b && !mare ? Math.min(innerHeight, b.getBoundingClientRect().top) : innerHeight;
         var y0 = Math.max(0, -Y) + 6, y1 = Math.min(h, fund - Y) - 6; if (y1 - y0 < 100) { y0 = 6; y1 = Math.min(h, fund) - 6; }   // scena e derulată aproape toată din fereastră: contează cum va fi când revine
-        if (e.offsetHeight > y1 - y0) clasa("l-scurt", true);
+        if (e.offsetHeight > y1 - y0) f.classList.add("l-scurt");
         var B = s.querySelector(".butoane").getBoundingClientRect(), but = [B.left - X - 6, B.top - Y - 6, B.right - X + 6, B.bottom - Y + 6], D = e.getBoundingClientRect(), l = e.offsetWidth, i = e.offsetHeight, marg = 6 + Math.max(0, w - but[2] - 6), x1 = w - marg - l, yj = Math.max(y0, y1 - i);
         var cap = (s.dataset.cap || "").split(" ").map(Number), raza = Math.max(0.047 * C.s, 14) + 5, cx = (cap[0] - C.x0) * C.s, cy = (C.y1 - cap[1]) * C.s, areCap = cap.length === 2;
         var x = D.left - X, y = Math.min(Math.max(D.top - Y, y0), yj), mij = (w - l) / 2, sub = but[3], L = [[x, y], [x, sub], [x, yj], [x, y0], [mij, yj], [mij, sub], [mij, y0]], bun = null, cat = -1; [marg, x1].forEach(function (a) { [y, yj, sub, y0].forEach(function (o) { L.push([a, o]); }); });
@@ -304,8 +311,28 @@ button{font:inherit;color:var(--text)}
           if (p[0] < 0 || p[0] + l > w || p[1] < y0 - 1 || p[1] > yj + 1 || (p[0] < but[2] && p[0] + l > but[0] && p[1] < but[3] - 0.5 && p[1] + i > but[1])) return false;
           var dx = Math.max(p[0] - cx, 0, cx - p[0] - l), dy = Math.max(p[1] - cy, 0, cy - p[1] - i), d = areCap ? Math.max(dx, dy) : 1e9; if (d > cat) { cat = d; bun = p; } return d >= raza;
         });
-        if (bun && (Math.abs(bun[0] - D.left + X) > 0.5 || Math.abs(bun[1] - D.top + Y) > 0.5)) e.style.cssText = "left:" + bun[0] + "px;top:" + bun[1] + "px;right:auto;bottom:auto;transform:none";
+        if (bun && (Math.abs(bun[0] - D.left + X) > 0.5 || Math.abs(bun[1] - D.top + Y) > 0.5)) pune(bun);
+        if (!reco) return false; D = e.getBoundingClientRect(); reco.hidden = false; bun = cuCartonas([D.left - X, D.top - Y, D.width, D.height]); if (bun) pune(bun); else { reco.hidden = true; f.classList.remove("indesat"); } return !!bun;
+        function pune(p) { e.style.cssText = "left:" + p[0] + "px;top:" + p[1] + "px;right:auto;bottom:auto;transform:none"; }
+        /** Panoul crescut cu cartonașul, din locul în care stă fără el: `A` = x, y, lățime, înălțime. Din capul șarpelui și din nuiaua ruptă (dreptunghiul `R`, oprit la gard) se vede tot ce se vedea. Peste tablă, panoul intră în plus cu cel mult o margine subțire;
+         * cartonașul strâns are voie cu ceva mai mult, dar atunci panoul își strânge și el rosturile (`indesat`), nu și literele. Dintre locurile bune se ia cel care acoperă mai puțin și mișcă mai puțin panoul. */
+        function cuCartonas(A) {
+          var mic = reco.classList.contains("mic"), css = e.style.cssText, ales = null; if (reco.firstChild.clientWidth < (mic ? 110 : 170)) return null;
+          var g = C.gard, q = Math.max(0.066 * C.s, 19) + 4, R = areCap ? [Math.max(cx - q, g[0] - 2), Math.max(cy - q, g[1] - 2), Math.min(cx + q, g[2] + 2), Math.min(cy + q, g[3] + 2)] : [0, 0, 0, 0], arie = function (z) { return Math.max(0, z[2] - z[0]) * Math.max(0, z[3] - z[1]); };
+          var comun = function (x, y, L, H, Z) { return [Math.max(x, Z[0]), Math.max(y, Z[1]), Math.min(x + L, Z[2]), Math.min(y + H, Z[3])]; }, vechi = comun(A[0], A[1], A[2], A[3], R), baza = arie(comun(A[0], A[1], A[2], A[3], g)), tot = (g[2] - g[0]) * (g[3] - g[1]);
+          (mic ? [0.03, 0.13] : [0.03]).some(function (cat, k) {
+            f.classList.toggle("indesat", k > 0); e.style.cssText = ""; D = e.getBoundingClientRect(); e.style.cssText = css; l = D.width; i = D.height; yj = y1 - i; if (yj < y0) return false; var pret = 1e9, x = A[0];
+            [D.top - Y, A[1], A[1] + A[3] - i, sub, R[3], R[1] - i, g[3] + 3].forEach(function (y) {
+              y = Math.min(Math.max(y, y0), yj); var mutat = Math.abs(y + i / 2 - A[1] - A[3] / 2); if (mutat > i - A[3] + 40 || (x < but[2] && x + l > but[0] && y < but[3] - 0.5 && y + i > but[1])) return;
+              var z = comun(x, y, l, i, R); if (arie(z) && !(arie(vechi) && z[0] >= vechi[0] - 0.5 && z[1] >= vechi[1] - 0.5 && z[2] <= vechi[2] + 0.5 && z[3] <= vechi[3] + 0.5)) return;
+              var peste = (arie(comun(x, y, l, i, g)) - baza) / tot, p = Math.max(0, peste) + 0.0002 * mutat; if (peste <= cat && p < pret) { pret = p; ales = [x, y]; }
+            });
+            return ales;
+          });
+          return ales;
+        }
       }
+      window.snakePanou = panoul;
       window.snakeCadru = cadru; asaza(); new ResizeObserver(asaza).observe(s); addEventListener("resize", ridica);
       document.addEventListener("DOMContentLoaded", function () {
         ridica(); new MutationObserver(ridica).observe(document.body, { childList: true }); var o = privitor = new MutationObserver(ridica);
@@ -375,13 +402,14 @@ button{font:inherit;color:var(--text)}
 <script type="module">
 // ==== Snake — pagina (v1, 24.12.2026) ====
 // Regulile: ./snake.js (testate în Node, comparate cu jocul vechi). Scena: ./snake-scena.js. Fără WebGL se joacă în ./snake-plan.js, cu același șarpe și aceeași fotografie.
-// Sunetele: ./snake-sunet.js. Ce e la fel în toate jocurile cu grafică nouă (ecrane, buclă, sunet, calitate): ./grafica-comun.js. Muzica: ./muzica.js. Încadrarea: `snakeCadru`, din scriptul scenei.
+// Sunetele: ./snake-sunet.js. Ce e la fel în toate jocurile cu grafică nouă (ecrane, buclă, sunet, calitate): ./grafica-comun.js. Muzica: ./muzica.js. Cartonașul de pe ecranul final: ./recomandare.js. Încadrarea: `snakeCadru`, din scriptul scenei.
 import { GamesRO } from "/shell.js";
 import * as S from "./snake.js?v=1";
 import * as G from "./grafica-comun.js?v=1";
 import { creeazaMuzica } from "./muzica.js?v=2";
 import { creeazaMiscare, laX, laY } from "./snake-miscare.js?v=1";
 import { creeazaSunete } from "./snake-sunet.js?v=1";
+import { leagaRecomandare } from "./recomandare.js?v=1";
 
 const SLUG = "snake", LUNA = new Date().getMonth() + 1, J = S.stareInitiala(S.citesteRecord(G.depozit.get(S.CHEIE)));
 let Z = null, bucla = null, areRecord = false, pasare = 14;
@@ -435,6 +463,19 @@ P.$("share").addEventListener("click", async () => { const x = await GamesRO.sha
 const inVedere = () => { if (P.stare !== "incarca" && !P.scena.classList.contains("mare")) P.scena.scrollIntoView({ block: "nearest" }); }, { mare: mareComun } = P;
 P.mare = (da) => { mareComun(da); if (!da) inVedere(); };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) requestAnimationFrame(inVedere); });
+
+/* ─── Degetul care vira continuă în ritm și după lovitură, iar panoul apare chiar sub el; o glisare de 10–15 px virează șarpele, dar pentru browser e și o atingere. De aceea „Trimite” și cartonașul nu iau, în primele trei secunde, ce vine legat de gesturile din joc (fără o pauză de o secundă între ele) și nici o glisare, iar în prima jumătate de secundă nimic. „Din nou”, Enter și cititorul de ecran nu așteaptă ─── */
+const paza = { aparut: 0, inceput: 0, jos: -1e9, sus: -1e9, id: 0, x: 0, y: 0, mers: 0 }, { arata: arataComun } = P;   // inceput = prima apăsare din șirul de acum; mers = cât a alunecat ultima
+P.arata = (nume) => { arataComun(nume); if (nume === "final") paza.aparut = performance.now(); };
+P.scena.addEventListener("pointerdown", (e) => { const t = performance.now(); if (t - paza.jos > 1000) paza.inceput = t; Object.assign(paza, { jos: t, id: e.pointerId, x: e.clientX, y: e.clientY, mers: 0 }); }, true);
+for (const tip of ["pointermove", "pointerup"]) P.scena.addEventListener(tip, (e) => { if (e.pointerId !== paza.id) return; paza.mers = Math.max(paza.mers, Math.hypot(e.clientX - paza.x, e.clientY - paza.y)); if (tip === "pointerup") paza.sus = performance.now(); }, true);
+P.scena.addEventListener("click", (e) => {
+  if (!e.detail || performance.now() - paza.sus > 300 || !e.target.closest?.("#share, #reco a, #reco button")) return; const vazut = paza.jos - paza.aparut;
+  if (vazut < 500 || (vazut < 3000 && (paza.inceput < paza.aparut || paza.mers >= 10))) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+/* ─── Recomandarea de la sfârșit, la orice final. Locul panoului, cu cartonașul în el, îl caută `panoul`, din scriptul scenei ─── */
+window.snakeReclama = leagaRecomandare(P, { slug: SLUG, incape: (_, el) => window.snakePanou(el), dupa(_, el) { if (el.hidden) window.snakePanou(); } });
 
 /* ─── Pornirea ─── */
 const miscare = creeazaMiscare({ redus: P.redus, luna: LUNA, laCadere: (fel) => { if (P.activ()) sunete.cade(fel); } });
