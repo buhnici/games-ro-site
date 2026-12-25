@@ -70,12 +70,13 @@ body{
   min-height:100vh;
   overflow-x:hidden;
 }
-.console{max-width:1200px;margin:0 auto;padding:var(--space-4) var(--space-3) var(--space-5)}
+/* Marginea sigură a telefoanelor cu insulă ori crestătură, ținute culcat: --st și --dr = cât mai trebuie lăsat liber la stânga și la dreapta, dincolo de umplutura paginii (--lat); --sj = jos, pe tot ecranul. Pe orice alt aparat sunt 0. Decorul merge până la capăt; textele, butoanele și panourile își iau de aici umplutura, niciodată direct din env(). */
+.console{--lat:var(--space-3);--st:max(0px,calc(env(safe-area-inset-left,0px) - var(--lat)));--dr:max(0px,calc(env(safe-area-inset-right,0px) - var(--lat)));--sj:0px;max-width:1200px;margin:0 auto;padding:var(--space-4) var(--lat) var(--space-5)}
 
 /* Header */
 .console-header{
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
-  padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4);
+  padding:var(--space-3) max(var(--space-4),var(--dr)) var(--space-3) max(var(--space-4),var(--st));margin-bottom:var(--space-4);
   border:var(--border-neon-strong);border-radius:var(--radius-panel);
   background:linear-gradient(135deg,rgba(0,229,255,0.10) 0%,var(--bg-panel-solid) 100%);
 }
@@ -122,7 +123,7 @@ button{font:inherit;color:var(--text)}
 
 /* Cum se joacă */
 .reguli{
-  max-width:640px;margin:0 auto var(--space-3);border:var(--bordura) solid var(--text-faint);border-radius:var(--radius-btn);
+  max-width:min(640px,calc(100% - 2*max(var(--st),var(--dr))));margin:0 auto var(--space-3);border:var(--bordura) solid var(--text-faint);border-radius:var(--radius-btn);
   background:var(--bg-cabinet);
 }
 .reguli summary{
@@ -148,7 +149,7 @@ button{font:inherit;color:var(--text)}
   scroll-margin-bottom:var(--loc-jos,0px); /* --loc-jos: cât ocupă bannerul de consimțământ; îl pune codul comun */
 }
 .scena.in-joc{touch-action:none}
-.scena.mare{--loc-jos:0px !important;--acoperit:0px !important;--ascuns:0px !important;position:fixed;inset:0;z-index:2147483647;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+.scena.mare{--st:env(safe-area-inset-left,0px);--dr:env(safe-area-inset-right,0px);--sj:env(safe-area-inset-bottom,0px);--loc-jos:0px !important;--acoperit:0px !important;--ascuns:0px !important;position:fixed;inset:0;z-index:2147483647;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
 /* Fotografia se vede înaintea oricărui script, tăiată exact ca în 2048-cadru.js (`decupaj`, `potrivita`): --h și --l sunt înălțimea și lățimea ei pe ecran, --y locul de sus. La capetele formatelor (sub 0,447 și peste 2,6) masa continuă cu fâșiile din `_margini`, care stau sub fotografie. */
 .decor{--h:max(100cqh,47.62cqw);--y:clamp(100cqh - var(--h),50cqh - var(--h)*.5159,0px);position:absolute;inset:0;background:url("./grafica/2048/fundal_lat.webp") 50% var(--y)/auto var(--h) no-repeat}
 @container (max-aspect-ratio:18.999/20){.decor{--l:max(100cqw,46.21cqh);--y:clamp(100cqh - var(--l)*2.1641,max(50cqh,74px + var(--l)*.4001) - var(--l)*1.1158,0px);background:url("./grafica/2048/fundal_inalt.webp") 50% var(--y)/var(--l) auto no-repeat}}
@@ -157,7 +158,7 @@ button{font:inherit;color:var(--text)}
 @container (min-aspect-ratio:26.001/10){.decor{--h:min(123.82cqh,(100cqw - 152px)*1.1043);background:url("./grafica/2048/fundal_lat.webp") 50% var(--y)/auto var(--h) no-repeat,url("./grafica/2048/fundal_lat_margini.webp") calc(50cqw - var(--h)*1.47) var(--y)/auto var(--h) no-repeat,url("./grafica/2048/fundal_lat_margini.webp") calc(50cqw + var(--h)*.63) var(--y)/auto var(--h) no-repeat}}
 .scena canvas{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}
 .scena[data-gata] canvas{opacity:1}
-.hud{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;flex-direction:column;padding:7px 13px 7px;border-radius:14px;background:rgba(var(--fond),.72);pointer-events:none;font-family:var(--font-display);color:var(--portelan);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top));left:max(10px,var(--st));display:flex;flex-direction:column;padding:7px 13px 7px;border-radius:14px;background:rgba(var(--fond),.72);pointer-events:none;font-family:var(--font-display);color:var(--portelan);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hud-et{font-size:.84rem;font-weight:600;color:#cfd9de}
 .hud-mare{font-size:1.75rem;font-weight:700;line-height:1;transform-origin:0 60%}
 .hud-mic{font-size:.92rem;font-weight:700}
@@ -166,11 +167,12 @@ button{font:inherit;color:var(--text)}
 .hud.strans{width:min-content}
 .hud-mare.salt{animation:salt 240ms ease-out}
 @keyframes salt{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
-.butoane{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;gap:5px}
+.butoane{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top));right:max(10px,var(--dr));display:flex;gap:5px}
 .rotund{width:var(--tinta);height:var(--tinta);display:flex;align-items:center;justify-content:center;border:1px solid rgba(243,241,234,.42);border-radius:50%;background:rgba(var(--fond),.72);color:var(--portelan);cursor:pointer}
 .rotund svg{width:20px;height:20px}
 .rotund:hover{background:rgba(var(--fond),.92);border-color:var(--glazura)}
-.ecran{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;padding:16px 18px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom) + var(--loc-jos,0px));color:var(--portelan);overflow:auto;overscroll-behavior:contain}
+/* fiecare ecran își spune numai umplutura lui din lateral, --pad; marginea sigură o adaugă regula aceasta. --muta = cu cât împinge ea conținutul spre tavă */
+.ecran{--pad:18px;--muta:calc(max(var(--pad),var(--st)) - var(--pad));position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;padding:16px max(var(--pad),var(--dr)) 16px max(var(--pad),var(--st));padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom) + var(--loc-jos,0px));color:var(--portelan);overflow:auto;overscroll-behavior:contain}
 #ecran-start{--loc-jos:max(0px,calc(var(--ascuns,0px) - 38px));justify-content:space-between;align-items:flex-start;gap:14px;background:linear-gradient(180deg,rgba(var(--fond),.80) 0%,rgba(var(--fond),.66) 17%,rgba(var(--fond),0) 36%,rgba(var(--fond),0) calc(66% - var(--loc-jos,0px)),rgba(var(--fond),.72) calc(84% - var(--loc-jos,0px)),rgba(var(--fond),.80) 100%)}
 .ecran-loc{font-size:.98rem;font-weight:600;color:var(--glazura);text-shadow:var(--umbra-text)}
 .ecran-titlu{font-family:var(--font-display);font-size:clamp(3.2rem,17cqw,6.4rem);font-weight:700;line-height:.95;letter-spacing:-.01em;text-shadow:0 3px 26px rgba(6,10,15,.8)}
@@ -180,7 +182,7 @@ button{font:inherit;color:var(--text)}
 .porneste:hover:not(:disabled){background:var(--glazura)}
 .porneste:disabled{background:#c9d1d3;cursor:default}
 .comenzi{margin-top:10px;max-width:34em;text-wrap:balance;font-size:.95rem;line-height:1.4;text-shadow:var(--umbra-text)}
-#ecran-final{align-items:center;justify-content:flex-end;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom) + var(--loc-jos,0px))}
+#ecran-final{--pad:10px;align-items:center;justify-content:flex-end;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom) + var(--loc-jos,0px))}
 .panou{width:min(430px,100%);padding:18px 20px 20px;border-radius:18px;background:rgba(var(--fond),.94);color:var(--portelan);text-align:center}
 .panou-titlu{font-family:var(--font-display);font-size:1.6rem;font-weight:700;line-height:1.1}
 .panou-scor{margin-top:4px;font-family:var(--font-display);font-size:3.4rem;font-weight:700;line-height:1;color:var(--glazura);font-variant-numeric:tabular-nums}
@@ -195,22 +197,40 @@ button{font:inherit;color:var(--text)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
 /* sub tavă e puțin loc: panoul de final se strânge, ca să se vadă cât mai mult din partida terminată */
 @container (max-aspect-ratio:12.999/10) and (max-height:760px){.panou{padding:11px 14px 12px}.panou-titlu{font-size:1.3rem}.panou-scor{font-size:2.5rem;margin-top:0}.panou-record,.panou-recolta{display:inline;font-size:.92rem}.panou-btn{margin-top:9px}.btn{min-height:44px}}
-/* pe lat, tava stă la mijloc: scorul și ecranele în marginea din stânga, butoanele în dreapta. --margine = cât rămâne lângă tavă */
+/* pe lat, tava stă la mijloc: scorul și ecranele în marginea din stânga, butoanele în dreapta. --margine = cât rămâne lângă tavă; --langa = toată lățimea, până la locurile plăcilor. Pragurile de 200 și 216 px scad numai când marginea sigură a împins coloana (--muta), și numai cât să nu treacă peste plăci */
 @container (min-aspect-ratio:13/10){
-  .hud,.ecran,.butoane{--margine:max(200px,calc(50cqw - 45.4cqh - 34px))}
+  .ecran{--langa:calc(50cqw - min(49.3cqh,max(45.4cqh,18.95cqw)) - max(var(--pad),var(--st)));--margine:max(calc(200px - min(var(--muta),max(0px,200px - var(--langa)),60px)),calc(50cqw - 45.4cqh - 34px - var(--muta)))}
   /* un singur rând, sus: dedesubt e castronul cu glazură albastră, care face parte din imagine */
-  .hud{top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));min-width:min-content;max-width:calc(50cqw - 45.4cqh - 18px);flex-flow:row wrap;align-items:baseline;gap:0 18px;padding:7px 16px 8px}.hud>div{display:flex;align-items:baseline;gap:7px}.hud>div:first-child .hud-et{display:inline}.hud>div+div{margin-top:0;line-height:1}.hud-et{font-size:.95rem;line-height:1.2}.hud-mare{font-size:2rem}.hud-mic{font-size:1.3rem}
-  .butoane{top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));flex-direction:column;gap:8px}
-  .ecran{padding:clamp(12px,3cqh,30px) clamp(16px,2cqw,30px)}
-  #ecran-start{padding-bottom:calc(clamp(12px,3cqh,30px) + var(--loc-jos,0px));background:linear-gradient(90deg,rgba(var(--fond),.82) 0%,rgba(var(--fond),.70) calc(var(--margine)*.8),rgba(var(--fond),0) calc(var(--margine) + 24cqw))}
+  .hud{top:calc(14px + env(safe-area-inset-top));left:max(14px,var(--st));min-width:min-content;max-width:calc(50cqw - 45.4cqh - 4px - max(14px,var(--st)));flex-flow:row wrap;align-items:baseline;gap:0 18px;padding:7px 16px 8px}.hud>div{display:flex;align-items:baseline;gap:7px}.hud>div:first-child .hud-et{display:inline}.hud>div+div{margin-top:0;line-height:1}.hud-et{font-size:.95rem;line-height:1.2}.hud-mare{font-size:2rem}.hud-mic{font-size:1.3rem}
+  .butoane{top:calc(16px + env(safe-area-inset-top));right:max(16px,var(--dr));flex-direction:column;gap:8px}
+  .ecran{--pad:clamp(16px,2cqw,30px);padding-block:clamp(12px,3cqh,30px)}
+  #ecran-start{padding-bottom:calc(max(clamp(12px,3cqh,30px),var(--sj)) + var(--loc-jos,0px));background:linear-gradient(90deg,rgba(var(--fond),.82) 0%,rgba(var(--fond),.70) calc((var(--margine) + var(--muta))*.8),rgba(var(--fond),0) calc(var(--margine) + var(--muta) + 24cqw))}
   #ecran-start>div{max-width:var(--margine)}.ecran-titlu{font-size:clamp(3rem,min(calc(var(--margine)*.42),22cqh),6.4rem)}
-  #ecran-final{align-items:flex-start;justify-content:center;padding-bottom:calc(clamp(12px,3cqh,30px) + var(--loc-jos,0px))}.panou{width:max(216px,min(var(--margine),340px));padding:16px 14px 18px}
+  #ecran-final{align-items:flex-start;justify-content:center;padding-bottom:calc(clamp(12px,3cqh,30px) + var(--loc-jos,0px))}.panou{width:max(calc(216px - min(var(--muta),max(0px,216px - var(--langa)),40px)),min(var(--margine),340px));padding:16px 14px 18px}
 }
-@container (min-aspect-ratio:13/10) and (max-height:480px){:where(.scena:not(.mare)) #ecran-start{justify-content:flex-start;gap:10px}.hud{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));gap:0 11px;padding:4px 11px 5px}.hud>div{gap:5px}.hud-et{font-size:.8rem}.hud-mare{font-size:1.45rem}.hud-mic{font-size:1.05rem}.ecran-nota{margin-top:4px;font-size:.96rem;line-height:1.32}.comenzi{margin-top:7px;font-size:.88rem;line-height:1.3}.porneste{min-height:48px;padding:0 26px;font-size:1.2rem}.panou{padding:12px}.panou-scor{font-size:2.6rem}.panou-btn{margin-top:10px;gap:8px}}
+@container (min-aspect-ratio:13/10) and (max-height:480px){:where(.scena:not(.mare)) #ecran-start{justify-content:flex-start;gap:10px}.hud{top:calc(8px + env(safe-area-inset-top));left:max(8px,var(--st));gap:0 11px;padding:4px 11px 5px}.hud>div{gap:5px}.hud-et{font-size:.8rem}.hud-mare{font-size:1.45rem}.hud-mic{font-size:1.05rem}.ecran-nota{margin-top:4px;font-size:.96rem;line-height:1.32}.comenzi{margin-top:7px;font-size:.88rem;line-height:1.3}.porneste{min-height:48px;padding:0 26px;font-size:1.2rem}.panou{padding:12px}.panou-scor{font-size:2.6rem}.panou-btn{margin-top:10px;gap:8px}}
 @container (min-aspect-ratio:13/10) and (max-height:330px){.butoane{display:grid;grid-template-columns:1fr 1fr}.ecran-loc{display:none}}
+/* Recomandarea (./recomandare.js) stă sub butoane. Cât se vede, panoul se strânge ca să-i facă loc: pe înalt scorul trece lângă titlu, pe lat butoanele încap pe un rând. Așa tava rămâne la vedere aproape cât fără ea. Când lipsește, panoul e cel dinainte. */
+.panou-randuri{display:contents}.panou-titlu{grid-area:titlu}.panou-scor{grid-area:scor}.panou-btn{grid-area:btn}
+.panou .reco{grid-column:1/-1;margin-top:10px;--reco-linie:rgba(143,214,210,.36);--reco-fond:rgba(143,214,210,.07);--reco-text:var(--portelan);--reco-colt:12px}.panou .reco-text{text-wrap:balance}.panou .reco.mic{margin-top:7px}
+.panou:has(>.reco:not([hidden])) .panou-btn{flex-wrap:nowrap;gap:8px}.panou:has(>.reco:not([hidden])) .btn{flex:1 1 0;padding:0 6px}
+@container (max-aspect-ratio:12.999/10){
+  .panou:has(>.reco:not([hidden])){display:grid;grid-template:"scor titlu" auto "scor randuri" auto "btn btn" auto/auto minmax(0,1fr);align-items:center;gap:0 14px;padding:11px 14px 12px;text-align:left}
+  .panou:has(>.reco:not([hidden])) .panou-titlu{font-size:1.3rem}.panou:has(>.reco:not([hidden])) .panou-scor{margin:0;font-size:2.5rem}.panou:has(>.reco:not([hidden])) .panou-randuri{display:block;grid-area:randuri;font-size:.92rem;line-height:1.3}.panou:has(>.reco:not([hidden])) .panou-randuri p{display:inline-block;margin:0;font-size:1em;line-height:inherit}.panou:has(>.reco:not([hidden])) .panou-btn{margin-top:9px}
+}
+@container (max-aspect-ratio:12.999/10) and (max-height:600px){.panou:has(>.reco:not([hidden])){padding-block:8px 9px}.panou:has(>.reco:not([hidden])) .panou-randuri{line-height:1.25}.panou:has(>.reco:not([hidden])) .panou-btn{margin-top:7px}}
+@container (max-width:405px) or (min-aspect-ratio:13/10){.panou .reco-leg{padding-inline:10px 2px}.panou .reco-text{font-size:.8125rem}}
+@container (min-aspect-ratio:13/10){.panou .reco-titlu{font-size:.9375rem}}
+@container (max-width:345px){.panou:has(>.reco:not([hidden])){column-gap:12px;padding-inline:10px}.panou:has(>.reco:not([hidden])) .panou-scor{font-size:2.2rem}.panou .reco-leg{padding-inline:8px 2px}}
+/* telefoanele de 320 px, în pagină: cartonașul strâns stă pe două rânduri, nu pe patru */
+@container (max-width:310px){.panou:has(>.reco:not([hidden])){padding-inline:8px}.panou .reco.mic .reco-leg{padding-inline:7px 0}.panou .reco.mic .reco-et{letter-spacing:0}.panou .reco.mic .reco-titlu{font-size:.875rem}}
+/* telefon culcat, în pagină, cu bannerul de consimțământ deschis: deasupra lui rămân 150–220 px, deci butoanele stau pe un rând, altfel „Trimite” ajunge sub banner */
+@container (min-aspect-ratio:13/10) and (max-height:430px){.scena.cu-banner:not(.mare) .panou-btn{flex-wrap:nowrap}.scena.cu-banner:not(.mare) .panou .btn{flex:1 1 0;padding:0 6px}}
+@container (min-aspect-ratio:13/10) and (max-height:370px){.scena.cu-banner:not(.mare) .panou{padding:8px 12px}.scena.cu-banner:not(.mare) .panou-titlu{font-size:1.3rem}.scena.cu-banner:not(.mare) .panou-scor{margin:0;font-size:2.1rem}.scena.cu-banner:not(.mare) .panou-randuri{display:block;font-size:.88rem;line-height:1.3}.scena.cu-banner:not(.mare) .panou-randuri p{display:inline-block;margin:0;font-size:1em;line-height:inherit}.scena.cu-banner:not(.mare) .panou-btn{margin-top:7px}}
+@container (min-aspect-ratio:13/10) and (max-height:310px){.scena.cu-banner:not(.mare) #ecran-final{padding-top:2px;padding-bottom:calc(2px + var(--loc-jos,0px))}.scena.cu-banner:not(.mare) .panou{padding-block:6px}.scena.cu-banner:not(.mare) .panou-scor{font-size:2rem}.scena.cu-banner:not(.mare) .panou-btn{margin-top:5px}.scena.cu-banner:not(.mare) .btn{min-height:44px}}
 /* Formatele la care titlul cu nota nu încap nici deasupra tăvii, nici lângă ea (tablete și ferestre aproape pătrate, de la 440 px lățime): sus rămâne titlul, iar nota coboară lângă butoane, pe masa de sub tavă. Nimic nu mai trece peste plăci. */
 @container ((min-width:440px) and (min-aspect-ratio:64/100) and (max-aspect-ratio:12.999/10) and ((max-height:940px) or (min-aspect-ratio:78/100))) or ((min-aspect-ratio:13/10) and (min-height:440px) and ((max-aspect-ratio:136/100) or ((max-height:700px) and (max-aspect-ratio:150/100)) or ((max-height:620px) and (max-aspect-ratio:156/100)) or ((max-height:500px) and (max-aspect-ratio:170/100)))){
-  #ecran-start{--bloc:134px;--jos:calc(100% - var(--acoperit,var(--loc-jos,0px)) - var(--bloc));justify-content:flex-start;gap:0;padding:16px 18px;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom) + var(--acoperit,var(--loc-jos,0px)));background:linear-gradient(180deg,rgba(var(--fond),.80) 0,rgba(var(--fond),.62) 70px,rgba(var(--fond),0) 170px,rgba(var(--fond),0) calc(var(--jos) - 64px),rgba(var(--fond),.88) var(--jos),rgba(var(--fond),.92) 100%)}
+  #ecran-start{--bloc:134px;--jos:calc(100% - var(--acoperit,var(--loc-jos,0px)) - var(--bloc));--pad:18px;justify-content:flex-start;gap:0;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom) + var(--acoperit,var(--loc-jos,0px)));background:linear-gradient(180deg,rgba(var(--fond),.80) 0,rgba(var(--fond),.62) 70px,rgba(var(--fond),0) 170px,rgba(var(--fond),0) calc(var(--jos) - 64px),rgba(var(--fond),.88) var(--jos),rgba(var(--fond),.92) 100%)}
   #ecran-start>div:first-child{display:contents}.ecran-titlu{font-size:clamp(2.9rem,min(17cqw,61.7cqh - 49.4cqw - 47px),6.4rem)}.ecran-nota{margin-top:auto}
   .jos{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}.comenzi{flex:1 1 112px;margin:0}.comenzi:empty{display:none}
 }
@@ -218,9 +238,11 @@ button{font:inherit;color:var(--text)}
   #ecran-start{--bloc:98px;display:grid;grid-template:"loc loc" auto "titlu titlu" auto ". ." 1fr "nota rand" auto "comenzi rand" auto/minmax(0,1fr) auto;gap:0 18px}
   .ecran-loc{grid-area:loc}.ecran-titlu{grid-area:titlu}.ecran-nota{grid-area:nota;margin:0}.jos{display:contents}#ecran-start .rand{grid-area:rand}.comenzi{grid-area:comenzi;margin-top:4px}
   /* finalul: un rând lat sub tavă, ca partida terminată să rămână toată la vedere */
-  #ecran-final{align-items:center;justify-content:flex-end;padding:10px;padding-bottom:calc(6px + env(safe-area-inset-bottom) + var(--acoperit,var(--loc-jos,0px)))}
+  #ecran-final{align-items:center;justify-content:flex-end;padding-top:10px;padding-bottom:calc(6px + env(safe-area-inset-bottom) + var(--acoperit,var(--loc-jos,0px)))}
   .panou{width:min(640px,100%);display:grid;grid-template:"titlu record btn" auto "scor recolta btn" auto/auto minmax(0,1fr) auto;align-items:center;gap:0 20px;padding:9px 16px 10px;text-align:left}
   .panou-titlu{grid-area:titlu;font-size:1.3rem}.panou-scor{grid-area:scor;margin:0;font-size:2.5rem}.panou-record{grid-area:record;display:block;margin:0;font-size:.96rem;line-height:1.3;align-self:end}.panou-recolta{grid-area:recolta;display:block;font-size:.92rem;line-height:1.3;align-self:start}.panou-btn{grid-area:btn;flex-wrap:nowrap;margin:0;gap:8px}.btn{min-height:44px;padding:0 16px}
+  /* cu recomandarea, pe al doilea rând: primul se strânge la înălțimea butoanelor */
+  .panou:has(>.reco:not([hidden])){width:min(720px,100%);grid-template:"scor titlu btn" auto "scor randuri btn" auto/auto minmax(0,1fr) auto;gap:0 16px;padding:8px 14px}.panou:has(>.reco:not([hidden])) .panou-randuri{display:block;grid-area:randuri;font-size:.92rem;line-height:1.3}.panou:has(>.reco:not([hidden])) .panou-randuri p{display:inline-block;margin:0;font-size:1em;line-height:inherit}.panou:has(>.reco:not([hidden])) .panou-btn{margin:0}.panou:has(>.reco:not([hidden])) .btn{flex:none;padding:0 14px}.panou:has(>.reco:not([hidden])) .reco{margin-top:7px}.panou:has(>.reco:not([hidden])) .reco-leg{flex-flow:row wrap;align-items:baseline;align-content:center;justify-content:flex-start;gap:0 10px}
 }
 @container (min-width:520px) and (max-width:640px) and (max-height:560px) and (min-aspect-ratio:64/100) and (max-aspect-ratio:136/100){   /* loc puțin sub tavă: comenzile pe un singur rând, sub butoane */
   #ecran-start{--bloc:88px;padding-bottom:calc(11px + var(--acoperit,var(--loc-jos,0px)));grid-template:"loc loc" auto "titlu titlu" auto ". ." 1fr "nota rand" auto "comenzi comenzi" auto/minmax(0,1fr) auto}.porneste{min-height:46px;padding:0 28px;font-size:1.2rem}#ecran-final{padding-bottom:calc(5px + var(--acoperit,var(--loc-jos,0px)))}.panou{padding:6px 14px 7px}
@@ -233,11 +255,13 @@ button{font:inherit;color:var(--text)}
 @container (max-width:439.98px) and (max-aspect-ratio:12.999/10) and ((max-height:469.98px) or ((max-width:339.98px) and (max-height:499.98px))){.scena:not(.mare) .ecran-nota:not(.pauza){display:none}}
 /* telefon mic, culcat, la prima vizită: cât stă bannerul deschis, „Pornește” trece primul, altfel ar fi sub el */
 @container (min-aspect-ratio:13/10) and (max-height:480px) and (max-width:800px){.scena.cu-banner:not(.mare) .jos{order:-1}}
-@media (max-width:600px){.console{padding:var(--space-3) var(--space-2) var(--space-5)}.game-title{font-size:1.5rem}.scena{height:76vh}.console-header{padding:var(--space-3)}.player-status{gap:var(--space-3)}}
+/* pe celelalte telefoane culcate, butoanele de start și de pauză stau la stânga bannerului; când marginea sigură le împinge spre el, se strâng cât să rămână întregi la vedere. 26 și 20 px sunt umpluturile lor de mai sus; formatele cu alte umpluturi (sub 17/10 ori de la 440 px înălțime) nu intră aici */
+@container (min-aspect-ratio:17.01/10) and (max-height:439.98px){.scena.cu-banner:not(.mare) .porneste{padding-inline:calc(26px - min(10px,var(--muta)*.4))}.scena.cu-banner:not(.mare) .jos .btn{padding-inline:calc(20px - min(14px,var(--muta)*.7))}}
+@media (max-width:600px){.console{--lat:var(--space-2);padding:var(--space-3) var(--lat) var(--space-5)}.game-title{font-size:1.5rem}.scena{height:76vh}.console-header{padding:var(--space-3) max(var(--space-3),var(--dr)) var(--space-3) max(var(--space-3),var(--st))}.player-status{gap:var(--space-3)}}
 /* telefon culcat, în pagină: antetul se strânge, ca tava să intre toată pe ecran */
 @media (max-height:520px) and (min-width:560px){
   .scena{height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:300px;clear:both}
-  .console{padding-top:8px}.console-header{padding:6px 16px;margin-bottom:6px}.game-title{float:left;margin:0;font-size:1.15rem;line-height:28px}.bord{justify-content:flex-end;margin:0 0 6px;padding:0;height:28px;align-items:center}
+  .console{padding-top:8px}.console-header{padding:6px max(16px,var(--dr)) 6px max(16px,var(--st));margin-bottom:6px}.game-title{float:left;margin:0 0 0 var(--st);font-size:1.15rem;line-height:28px}.bord{justify-content:flex-end;margin:0 0 6px;padding:0 var(--dr) 0 0;height:28px;align-items:center}
 }
 </style>
 <script defer src="/consimtamant.js"></script></head>
@@ -294,8 +318,8 @@ button{font:inherit;color:var(--text)}
       <section class="panou" aria-labelledby="final-titlu">
         <h2 class="panou-titlu" id="final-titlu"></h2>
         <p class="panou-scor" id="final-scor">0</p>
-        <p class="panou-record" id="final-record"></p>
-        <p class="panou-recolta" id="final-recolta"></p>
+        <div class="panou-randuri"><p class="panou-record" id="final-record"></p>
+        <p class="panou-recolta" id="final-recolta"></p></div>
         <div class="panou-btn"><button class="btn primar" id="din-nou" type="button">Din nou</button><button class="btn" id="share" type="button">Trimite</button></div>
       </section>
     </div>
@@ -332,11 +356,13 @@ button{font:inherit;color:var(--text)}
 <script type="module">
 // ==== 2048 — pagina (v1, 24.12.2026) ====
 // Regulile: ./2048.js (testate în Node). Tava 3D: ./2048-scena.js. Fără WebGL se joacă în ./2048-plan.js, cu aceleași plăci gata calculate.
-// Ce e la fel în toate jocurile cu grafică nouă (ecrane, buclă, sunet, calitate): ./grafica-comun.js. Muzica: ./muzica.js.
+// Ce e la fel în toate jocurile cu grafică nouă (ecrane, buclă, sunet, calitate): ./grafica-comun.js. Muzica: ./muzica.js. Cartonașul de pe ecranul final: ./recomandare.js.
 import { GamesRO } from "/shell.js";
 import * as R from "./2048.js?v=1";
 import * as G from "./grafica-comun.js?v=1";
 import { creeazaMuzica } from "./muzica.js?v=2";
+import { leagaRecomandare, incapeImplicit } from "./recomandare.js?v=1";
+import { decupaj, pePagina, INTERIOR } from "./2048-cadru.js?v=1";
 
 const SLUG = "2048", J = R.stareInitiala(R.citesteRecord(G.depozit.get(R.CHEIE)));
 let Z = null, bucla = null, moment = 0, tMoment = 0;            // momentul primului 2048: 1 = placa se ridică, 2 = se așteaptă alegerea jucătorului
@@ -426,8 +452,21 @@ function sfarsit() {
 
 /* ─── Când se iese din tot ecranul sau apare panoul de final, scena se trage la vedere: în joc degetul nu mai derulează pagina, iar pe un telefon culcat rândul de jos ar rămâne sub margine ─── */
 const inVedere = () => { if (P.stare !== "incarca" && !P.scena.classList.contains("mare")) P.scena.scrollIntoView({ block: "nearest" }); }, { mare: mareComun, arata: arataComun } = P;
-P.mare = (da) => { mareComun(da); if (!da) inVedere(); }; P.arata = (nume) => { arataComun(nume); if (nume === "final") inVedere(); };
+P.mare = (da) => { mareComun(da); if (!da) { banner(); inVedere(); } }; P.arata = (nume) => { arataComun(nume); if (nume === "final") inVedere(); };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) requestAnimationFrame(inVedere); });
+
+/* ─── Recomandarea de la sfârșit, după orice partidă ─── */
+/** Cât din locurile plăcilor stă sub panou, din tot fundul tăvii (0–1). Tava se ia din decupaj, nu din scenă: la o schimbare de mărime scena se așază abia după măsurătoare. */
+function subPanou(r) {
+  const s = P.scena, S = s.getBoundingClientRect(), x = S.left + s.clientLeft, y = S.top + s.clientTop, d = decupaj(s.clientWidth, s.clientHeight), [, sus] = pePagina(d, -INTERIOR, INTERIOR), [x0, jos] = pePagina(d, -INTERIOR, -INTERIOR), [x1] = pePagina(d, INTERIOR, -INTERIOR);
+  const peste = (p, q, u, v) => Math.max(0, Math.min(q, v) - Math.max(p, u)); return (peste(r.left - x, r.right - x, x0, x1) * peste(r.top - y, r.bottom - y, sus, jos)) / ((x1 - x0) * (jos - sus));
+}
+/** Forma întreagă, numai dacă nu acoperă din plăci mai mult decât panoul fără cartonaș; cea strânsă poate urca peste ele cel mult cât înălțimea cartonașului: la scorurile lungi, titlul și recordul se rup pe mai multe rânduri. */
+function incapeCartonasul(_, el) {
+  const panou = el.closest(".panou"), cutie = () => panou.getBoundingClientRect(), r = cutie(), b = P.scena.querySelector(".butoane").getBoundingClientRect(); if (!incapeImplicit(P, el) || (r.right > b.left && r.top < b.bottom + 4)) return false;
+  const inalt = el.getBoundingClientRect().height, cu = subPanou(r); el.hidden = true; const f = cutie(), fara = subPanou(f); el.hidden = false; return cu <= fara + 0.02 || (el.classList.contains("mic") && r.height <= f.height + inalt + 0.5);
+}
+leagaRecomandare(P, { slug: SLUG, incape: incapeCartonasul });
 
 /**
  * Un deget care doar stă pe ecran (telefonul ținut cu două mâini) nu mai blochează glisările celuilalt: gestul trece la degetul care se mișcă.
@@ -467,8 +506,8 @@ await G.pornesteImaginea(P, {
 });
 
 /* `--loc-jos` e toată înălțimea bannerului de consimțământ, chiar dacă el stă sub scenă și nu acoperă nimic. Aranjarea cu nota sub tavă are nevoie de cât se suprapun cu adevărat, cu pagina nederulată: `--acoperit`. `--ascuns` e cât din scenă stă sub banner și sub marginea ferestrei la un loc. */
-{ const banner = () => { const s = P.scena, h = parseFloat(s.style.getPropertyValue("--loc-jos")) || 0; if (!s.classList.contains("mare")) s.style.setProperty("--ascuns", `${Math.round(Math.max(0, s.getBoundingClientRect().bottom + scrollY - innerHeight + h))}px`), s.classList.toggle("cu-banner", h > 0), s.style.setProperty("--acoperit", `${Math.round(Math.max(0, Math.min(h, s.getBoundingClientRect().bottom + scrollY - innerHeight + h)))}px`); };
-  new MutationObserver(banner).observe(document.body, { childList: true }); new ResizeObserver(banner).observe(document.body); addEventListener("resize", banner); banner(); }
+function banner() { const s = P.scena, h = parseFloat(s.style.getPropertyValue("--loc-jos")) || 0; if (!s.classList.contains("mare")) s.style.setProperty("--ascuns", `${Math.round(Math.max(0, s.getBoundingClientRect().bottom + scrollY - innerHeight + h))}px`), s.classList.toggle("cu-banner", h > 0), s.style.setProperty("--acoperit", `${Math.round(Math.max(0, Math.min(h, s.getBoundingClientRect().bottom + scrollY - innerHeight + h)))}px`); }   // cât scena e pe tot ecranul nu se măsoară, deci se cheamă și la ieșire: telefonul poate fi întors între timp
+new MutationObserver(banner).observe(document.body, { childList: true }); new ResizeObserver(banner).observe(document.body); addEventListener("resize", banner); banner();
 </script>
 </body>
 </html>
