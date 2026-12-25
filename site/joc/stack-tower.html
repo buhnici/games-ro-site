@@ -70,7 +70,8 @@ body{
   min-height:100vh;
   overflow-x:hidden;
 }
-.console{max-width:1200px;margin:0 auto;padding:var(--space-4) var(--space-3) var(--space-5)}
+/* telefon culcat: insula ori crestătura acoperă o fâșie dintr-o parte, deci marginea paginii e cel puțin cât marginea sigură a ecranului (0 pe orice alt aparat) */
+.console{max-width:1200px;margin:0 auto;padding:var(--space-4) max(var(--space-3),env(safe-area-inset-right,0px)) var(--space-5) max(var(--space-3),env(safe-area-inset-left,0px))}
 
 /* Header */
 .console-header{
@@ -146,23 +147,27 @@ button{font:inherit;color:var(--text)}
   border:var(--border-neon);border-radius:var(--radius-panel);box-shadow:var(--glow-cyan);background:#8d8590;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   scroll-margin-bottom:var(--loc-jos,0px); /* --loc-jos: cât ocupă bannerul de consimțământ; îl pune codul comun */
+  --ms:0px;--md:0px; /* cât din stânga și din dreapta scenei stă sub insulă. În pagină nimic: marginea o ține deja `.console` */
 }
 .scena.in-joc{touch-action:none;cursor:pointer}
-.scena.mare{--loc-jos:0px !important;--acoperit:0px !important;position:fixed;inset:0;z-index:2147483647;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+/* Pe tot ecranul decorul merge până la margine, iar căptușeala lasă înăuntru numai locul sigur: după el se socotesc `@container` și `cqw`. Ce e așezat absolut primește aceleași două margini ca `margin`, o singură dată, oricare ar fi forma. */
+.scena.mare{--ms:env(safe-area-inset-left,0px);--md:env(safe-area-inset-right,0px);padding:0 var(--md) 0 var(--ms);--loc-jos:0px !important;--acoperit:0px !important;position:fixed;inset:0;z-index:2147483647;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
 .scena canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 .scena #c{opacity:0}.scena.desenat #c{opacity:1}
 /* scândura de nuc: plăcuțele de sus, tabla de la pornire și panoul de la sfârșit sunt din același lemn. Opacă: textul se citește la fel peste cer, livadă sau noapte. */
 .scandura{background:var(--nuc) #2c1b12;background-size:auto,880px 440px;color:var(--var);border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,226,184,.28),inset 0 -2px 3px rgba(0,0,0,.55),inset 0 0 0 1px rgba(12,6,3,.5),0 3px 10px rgba(20,10,4,.5)}
-.hud{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));display:grid;grid-template-columns:auto auto;gap:0 14px;height:48px;padding:6px 14px 0 13px;pointer-events:none;font-family:var(--font-display);font-variant-numeric:tabular-nums;background-position:0 0,-120px -60px}
+.hud{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top));left:12px;margin-left:var(--ms);display:grid;grid-template-columns:auto auto;gap:0 14px;height:48px;padding:6px 14px 0 13px;pointer-events:none;font-family:var(--font-display);font-variant-numeric:tabular-nums;background-position:0 0,-120px -60px}
 .scena.bord-vazut:not(.mare) .hud{display:none} /* în pagină, cât se vede bordul de deasupra scenei, aceleași numere nu se scriu de două ori */
 .hud-mic{display:block;font-size:.8rem;font-weight:700;line-height:1;letter-spacing:.02em;text-transform:uppercase}
 .hud-mare{display:block;min-width:1.5em;margin-top:2px;font-size:1.55rem;font-weight:700;line-height:1;transform-origin:0 70%}
 .hud-mare.salt{animation:salt 200ms ease-out}
 @keyframes salt{0%{transform:scale(1)}30%{transform:scale(1.22)}100%{transform:scale(1)}}
-.butoane{position:absolute;z-index:4;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:flex;gap:7px}
+.butoane{position:absolute;z-index:4;top:calc(12px + env(safe-area-inset-top));right:12px;margin-right:var(--md);display:flex;gap:7px}
 .rotund{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:var(--nuc) #2c1b12;background-size:auto,880px 440px;background-position:0 0,-300px -200px;color:var(--var);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,226,184,.28),inset 0 -2px 3px rgba(0,0,0,.55),0 3px 8px rgba(20,10,4,.45)}
 .rotund svg{width:22px;height:22px}
 .rotund:hover{color:var(--miere)}
+/* panoul muzicii (./muzica.js) e lipit de fereastră, nu de scenă */
+.scena .mz-panou{max-width:calc(100vw - 2*max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)))}
 .ecran{position:absolute;z-index:3;inset:0;pointer-events:none;overflow:hidden}
 .ecran>*{pointer-events:auto}
 /* tabla atârnă de două funii, sus: jos se vede butucul de la care pornește turnul */
@@ -195,9 +200,12 @@ button{font:inherit;color:var(--text)}
 .panou-inalt{align-self:start;text-wrap:balance;font-size:.95rem;line-height:1.35;color:#e4d4b6}
 .panou-btn{grid-column:1/-1;display:flex;gap:10px;margin-top:9px}
 .panou-btn .btn{flex:1}
+/* recomandarea (./recomandare.js), o plăcuță scobită în scândură, sub butoane. Pe lat panoul e la mijloc: dacă ajunge peste butoanele din colț, coboară cu `--muta` (o pune pagina) */
+.panou .reco{grid-column:1/-1;--reco-linie:rgba(255,226,184,.34);--reco-fond:rgba(14,8,4,.36);--reco-text:var(--var);--reco-colt:7px}
 @container (min-aspect-ratio:27/20){
+  .tabla,.panou{margin:0 var(--md) 0 var(--ms)}
   .tabla{left:clamp(14px,4cqw,56px);top:clamp(12px,8cqh,54px);width:min(384px,60cqw);transform:none}
-  .panou{left:auto;right:clamp(12px,3cqw,40px);bottom:auto;top:50%;transform:translate(calc((1 - var(--q,1))*(100% + 48px)),-50%);border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,226,184,.28),inset 0 -2px 3px rgba(0,0,0,.55),0 3px 10px rgba(20,10,4,.5);width:min(300px,42cqw);display:block;padding:18px 20px 20px;text-align:center}
+  .panou{left:auto;right:clamp(12px,3cqw,40px);bottom:auto;top:calc(50% + var(--muta,0px));transform:translate(calc((1 - var(--q,1))*(100% + 48px + var(--md))),-50%);border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,226,184,.28),inset 0 -2px 3px rgba(0,0,0,.55),0 3px 10px rgba(20,10,4,.5);width:min(300px,42cqw);display:block;padding:18px 20px 20px;text-align:center}
   .panou-titlu{font-size:1.5rem}.panou-scor{margin:4px 0 2px;font-size:4.2rem}.panou-inalt{margin-top:3px}.panou-btn{flex-direction:column;margin-top:14px}
 }
 /* la sfârșit, pe înalt, butoanele stau unul sub altul, pe margine: turnul trece pe lângă ele, nu pe sub ele */
@@ -210,7 +218,7 @@ button{font:inherit;color:var(--text)}
 @container (min-aspect-ratio:27/20) and (max-height:430px){
   .start .tabla{width:min(430px,62cqw);display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;padding:13px 16px 14px;text-align:left}.start .tabla>div{display:contents}
   .start .ecran-loc{grid-area:1/1;font-size:.86rem}.start .ecran-titlu{grid-area:2/1;margin:0;font-size:clamp(1.6rem,5cqw,2.3rem)}.start .rand{grid-area:1/2/3/3;margin:0}.start .porneste{padding:0 20px;font-size:1.15rem;min-height:48px}.start .ecran-nota,.start .comenzi{grid-area:4/1/5/3;margin-top:7px;font-size:.92rem;line-height:1.36}.start .comenzi{grid-row:3/4}.start .tabla>#paznic{grid-column:1/-1}
-  .panou{top:calc(50% + 28px);padding:10px 14px 12px}.panou-titlu{font-size:1.1rem}.panou-scor{margin:0;font-size:2.9rem}.panou-record{font-size:.95rem}.panou-inalt{font-size:.88rem}.panou-btn{margin-top:8px;gap:7px;flex-direction:row}.panou .btn{min-height:44px;padding:0 8px;font-size:1.05rem}
+  .panou{top:calc(50% + 28px + var(--muta,0px));padding:10px 14px 12px}.panou-titlu{font-size:1.1rem}.panou-scor{margin:0;font-size:2.9rem}.panou-record{font-size:.95rem}.panou-inalt{font-size:.88rem}.panou-btn{margin-top:8px;gap:7px;flex-direction:row}.panou .btn{min-height:44px;padding:0 8px;font-size:1.05rem}
   .pauza .ecran-titlu{font-size:1.5rem}.pauza .ecran-nota{font-size:.88rem}
   .pauza.stanga .tabla,.pauza.dreapta .tabla{top:calc(50% + 14px)} /* sub butoanele din colț */
 }
@@ -224,7 +232,7 @@ button{font:inherit;color:var(--text)}
   .strans .panou{top:62px;transform:translateX(calc((1 - var(--q,1))*(100% + 48px)));padding:7px 12px 9px}.strans .panou-scor{font-size:1.9rem}.strans .panou-record,.strans .panou-inalt{display:none}.strans .panou-btn{margin-top:5px}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
-@media (max-width:600px){.console{padding:var(--space-3) var(--space-2) var(--space-5)}.game-title{font-size:1.5rem}.scena{height:76vh}}
+@media (max-width:600px){.console{padding:var(--space-3) max(var(--space-2),env(safe-area-inset-right,0px)) var(--space-5) max(var(--space-2),env(safe-area-inset-left,0px))}.game-title{font-size:1.5rem}.scena{height:76vh}}
 /* telefon culcat, în pagină: antetul se strânge, iar scena ia toată înălțimea ecranului */
 @media (max-height:520px) and (min-width:560px){
   .scena{height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:300px;clear:both}
@@ -325,7 +333,7 @@ button{font:inherit;color:var(--text)}
 // ==== Stack Tower — pagina (v1, 24.12.2026) ====
 // Regulile: ./stack-tower.js (testate în Node, comparate cu jocul vechi). Încadrarea și urcarea: ./stack-tower-cadru.js. Mișcarea: ./stack-tower-miscare.js.
 // Imaginea: ./stack-tower-scena.js; fără WebGL se joacă în ./stack-tower-plan.js, care face și prima imagine a paginii. Sunetele: ./stack-tower-sunet.js.
-// Ce e la fel în toate jocurile cu grafică nouă (ecrane, buclă, sunet, calitate): ./grafica-comun.js. Muzica: ./muzica.js.
+// Ce e la fel în toate jocurile cu grafică nouă (ecrane, buclă, sunet, calitate): ./grafica-comun.js. Muzica: ./muzica.js. Cartonașul de pe ecranul final: ./recomandare.js.
 import { GamesRO } from "/shell.js";
 import * as S from "./stack-tower.js?v=1";
 import * as C from "./stack-tower-cadru.js?v=1";
@@ -334,10 +342,13 @@ import { creeazaMuzica } from "./muzica.js?v=2";
 import { creeazaMiscare, CADE } from "./stack-tower-miscare.js?v=1";
 import { creeazaSunete } from "./stack-tower-sunet.js?v=1";
 import { retea } from "./stack-tower-imagini.js?v=1";
+import { leagaRecomandare, incapeImplicit } from "./recomandare.js?v=1";
 
 const SLUG = "stack-tower", J = S.stareInitiala(S.citesteRecord(G.depozit.get(S.CHEIE)));
-let Z = null, bucla = null, fractie = 0, locFinal = null, locPlaci = 0, apasari = 0, apasatLa = 0;
+let Z = null, bucla = null, fractie = 0, locFinal = null, locPlaci = 0, stSigur = 0, apasari = 0, apasatLa = 0;
 const Sunet = G.creeazaSunet(SLUG), sunete = creeazaSunete(Sunet), M = creeazaMuzica({ slug: SLUG, laSchimbare: (s) => { if (s.panou) P.opreste(); } });
+// iPhone: contextul făcut la prima atingere rămâne „interrupted”, nu „suspended”; fără reluare, jocul tăcea până la a doua atingere
+Sunet.trezeste = () => { if (Sunet.ac && !["running", "closed"].includes(Sunet.ac.state)) Sunet.ac.resume().catch(() => { /* la gestul următor */ }); };
 const tremura = (x) => { if (P.mobil) try { navigator.vibrate?.(x); } catch { /* nu contează */ } };
 
 /* ─── Bordul ─── */
@@ -355,7 +366,7 @@ const P = G.creeazaPagina({
   slug: SLUG, sunet: Sunet, streak: () => GamesRO.streak(SLUG),
   laStart() { M.porneste(); impaca(G.depozit.get(S.CHEIE)); S.porneste(J); V.refa(J); locPlaci = 0; V.activa.t = 0; fractie = 0; apasari = 0; bucla.reia(); bord(); sunete.scripetele(); P.anunta("Ai pornit. Apasă Space sau atinge scena ca să lași grinda."); },
   laPauza() { M.pauza(); pauza(); banner(); },
-  laMarime(l, h) { locFinal = null; locPlaci = 0; banner(); laPornire(); Z?.marime(l, h); primaImagine?.(); if (P.pauza) { pauza(); banner(); } },
+  laMarime(l, h) { stSigur = margini()[0]; locFinal = null; locPlaci = 0; banner(); laPornire(); Z?.marime(l, h); primaImagine?.(); if (P.pauza) { pauza(); banner(); } },
   laTexte: () => pauza(),
 });
 const V = creeazaMiscare({ redus: P.redus, sosite: () => (Z?.sosite?.length ? Z.sosite : S.PRIMELE) }); V.refa(J);
@@ -375,11 +386,15 @@ function panouri() {
 let qPus = 1; function panoul(q) { if (q === qPus) return; qPus = q; if (q === 1) P.$("ecran-final").style.removeProperty("--q"); else P.$("ecran-final").style.setProperty("--q", q.toFixed(4)); }
 /** Bucata din cârlig, în pixeli de scenă: [stânga, sus, dreapta, jos]. */
 function dreptunghi() { const a = V.activa, K = Z?.K; if (!a || !K) return null; const s = C.urca(V.aparat, K).s, z = a.n * C.NIVEL + C.GOL + a.dz, [x0, y0] = C.pePixeli(K, a.xc - a.l, z + C.INALT, s), [x1, y1] = C.pePixeli(K, a.xc + a.l, z, s); return [x0, y0, x1, y1]; }
+/** Cât ia insula din stânga și din dreapta scenei, în pixeli: căptușeala pe care i-o pune CSS-ul, deci zero în pagină și pe orice alt aparat. */
+function margini() { const s = getComputedStyle(P.scena); return [parseFloat(s.paddingLeft) || 0, parseFloat(s.paddingRight) || 0]; }
+/** Telefonul întors pe partea cealaltă: scena are aceeași mărime, deci nimeni nu anunță nimic, dar insula a trecut dincolo. Marginile noi pot sosi puțin după eveniment. */
+screen.orientation?.addEventListener?.("change", () => { for (const t of [0, 150, 600]) setTimeout(() => { if (margini()[0] !== stSigur) P.masoara(); }, t); });
 /** Tabla de pauză: lângă turn dacă e loc, în partea opusă bucății; altfel deasupra sau dedesubtul ei. */
 function pauza() {
   const e = P.$("ecran-start"), k = e.classList, d = dreptunghi(), K = Z?.K; for (const c of ["sus", "jos", "stanga", "dreapta", "ingust", "unrand"]) k.remove(c); k.toggle("pauza", P.pauza); k.toggle("start", !P.pauza); if (!P.pauza) return; if (!d) { k.add("jos"); return; }
-  const l = P.scena.clientWidth, h = P.scena.clientHeight, turn = (x) => C.pePixeli(K, x, 0)[0], parte = (d[0] + d[2]) / 2 > turn(0) ? "stanga" : "dreapta", liber = (parte === "stanga" ? Math.min(turn(-1.13), d[0]) : l - Math.max(turn(1.16), d[2])) - 26;
-  if (liber >= 165 && l / h >= 1.2) { k.add(parte); k.toggle("ingust", liber < 250); e.style.setProperty("--lat", `${Math.floor(liber)}px`); return; }
+  const l = P.scena.clientWidth, h = P.scena.clientHeight, [ms, md] = margini(), turn = (x) => C.pePixeli(K, x, 0)[0], parte = (d[0] + d[2]) / 2 > turn(0) ? "stanga" : "dreapta", liber = (parte === "stanga" ? Math.min(turn(-1.13), d[0]) - ms : l - md - Math.max(turn(1.16), d[2])) - 26;
+  if (liber >= 165 && (l - ms - md) / h >= 1.2) { k.add(parte); k.toggle("ingust", liber < 250); e.style.setProperty("--lat", `${Math.floor(liber)}px`); return; }
   k.add("sus"); const t = e.querySelector(".tabla").getBoundingClientRect(), s = P.scena.getBoundingClientRect(), sus = d[1] - (t.bottom - s.top), jos = h - d[3] - t.height - 14; if (jos > sus) { k.remove("sus"); k.add("jos"); }
 }
 /** Pauza pe un telefon culcat, cu bannerul deschis: rămâne o fâșie sub plăcuțe. Tabla ia partea mai liberă de lângă bucata din cârlig, oricât de îngustă, și niciodată nu trece peste ea. */
@@ -406,6 +421,23 @@ new IntersectionObserver((x) => P.scena.classList.toggle("bord-vazut", x.at(-1).
 new MutationObserver(() => { if (P.pauza) pauza(); banner(); }).observe(document.body, { childList: true }); banner();
 /** După „Continuă” tabla își ia înapoi înfățișarea de pornire abia la următoarea folosire. */
 const { arata: arataComun } = P; P.arata = (nume) => { if (nume === "start") pauza(); arataComun(nume); P.scena.classList.toggle("sfarsit", nume === "final"); if (nume === "final") { aparut = performance.now(); const f = V.final; if (f && !f.panou) { f.panou = true; if (!P.redus && P.imagine) panoul(0); } } if (nume === "start" && P.pauza) P.$("hud").hidden = false; banner(); if (nume === "start" && P.pauza) { pauza(); banner(); } };
+
+/* ─── Recomandarea de la sfârșit, numai de la 5 niveluri în sus: sub cinci nu e nimic de sărbătorit ─── */
+/**
+ * Încape cartonașul? Se măsoară cu panoul la locul lui, oricât ar fi urcat până acum (fără `--q`), și cu tabla strânsă sau nu, după cum cere forma asta.
+ * Pe lat, panoul stă sub butoanele din colț și în scenă; pe înalt, turnul care se vedea întreg fără cartonaș trebuie să se vadă întreg și cu el, pe cel puțin jumătate din scenă.
+ */
+function incapeCartonasul(_, el) {
+  const s = P.scena, f = P.$("ecran-final"), q = f.style.getPropertyValue("--q"), panou = f.querySelector(".panou"); f.style.removeProperty("--muta"); banner(); f.style.removeProperty("--q");
+  const S0 = s.getBoundingClientRect(), r = panou.getBoundingClientRect(), jos = s.querySelector(".butoane").getBoundingClientRect().bottom; let da = true;
+  if (r.left - S0.left > S0.width * 0.4) { const m = Math.max(0, Math.ceil(jos + 4 - r.top)); if (m) f.style.setProperty("--muta", `${m}px`); da = r.bottom + m <= S0.bottom - 4; }
+  else { const intreg = () => { locFinal = null; return panouri().final?.incape; }; if (r.top - S0.top < S0.height / 2) da = false; else if (!intreg()) { el.hidden = true; da = !intreg(); el.hidden = false; } }
+  da &&= incapeImplicit(P, el); if (q) f.style.setProperty("--q", q); return da;
+}
+leagaRecomandare(P, { slug: SLUG, rezultat: () => ({ arata: J.scor >= 5 }), incape: incapeCartonasul, dupa(_, el) {
+  if (el.hidden) P.$("ecran-final").style.removeProperty("--muta"); banner(); locFinal = null;                     // panoul are altă înălțime: turnul se încadrează din nou
+  if (V.final?.gata) { V.socTarie = 0; V.soc = 0.3; }                                                               // totul stă deja: fără asta scena ar păstra ultimul cadru, făcut pentru panoul vechi
+} });
 
 /* ─── Apăsarea: bucata cade de unde se vede. Desenul e cu o fracție de pas înaintea regulilor; dacă a trecut de jumătate, se socotește pasul întreg. ─── */
 function apasa() {
