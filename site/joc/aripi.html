@@ -353,6 +353,8 @@ const RAGAZ = 600, garda = { pana: 0, bune: new Set(), spatiu: true, ales: false
 
 let Z = null, bucla = null, fractie = 0, apasari = 0, apasatLa = 0;
 const Sunet = G.creeazaSunet(SLUG), sunete = creeazaSunete(Sunet), M = creeazaMuzica({ slug: SLUG, laSchimbare: (s) => { if (s.panou) P.opreste(); } });
+// iPhone: contextul făcut la prima atingere rămâne „interrupted”, nu „suspended”; fără reluare, jocul tăcea până la a doua atingere
+Sunet.trezeste = () => { if (Sunet.ac && !["running", "closed"].includes(Sunet.ac.state)) Sunet.ac.resume().catch(() => { /* la gestul următor */ }); };
 const tremura = (x) => { if (P.mobil) try { navigator.vibrate?.(x); } catch { /* nu contează */ } };
 
 /* ─── Bordul ─── */

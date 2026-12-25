@@ -369,6 +369,8 @@ let Z = null, bucla = null, moment = 0, tMoment = 0;            // momentul prim
 
 /* ─── Sunetele: lemn, ceramică și foc. Fiecare lovitură e o plăcuță arsă: câteva moduri care nu se potrivesc exact și se sting repede ─── */
 const Sunet = G.creeazaSunet(SLUG), M = creeazaMuzica({ slug: SLUG });
+// iPhone: contextul făcut la prima atingere rămâne „interrupted”, nu „suspended”; fără reluare, jocul tăcea până la a doua atingere
+Sunet.trezeste = () => { if (Sunet.ac && !["running", "closed"].includes(Sunet.ac.state)) Sunet.ac.resume().catch(() => { /* la gestul următor */ }); };
 const treapta = (n) => 587.33 * 2 ** ((12 * Math.floor(n / 5) + [0, 2, 4, 7, 9][((n % 5) + 5) % 5]) / 12), intre = (a, b) => a + Math.random() * (b - a);
 const MODURI = [[1, 0.8, 1], [1.455, 0.15, 0.2], [1.8, 0.2, 0.26], [2.58, 0.52, 0.55], [4.54, 0.3, 0.32], [6.9, 0.14, 0.16]];   // o placă pătrată, liberă pe margini: [raportul față de ton, tăria, cât ține]
 /** Clinchetul unei plăci: `f` = înălțimea, `v` = tăria, `d` = cât ține. */

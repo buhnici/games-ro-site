@@ -385,6 +385,8 @@ import { leagaRecomandare, incapeImplicit } from "./recomandare.js?v=1";
 const SLUG = "blocuri", J = R.starePoza(R.citesteRecord(G.depozit.get(R.CHEIE)));      // până la „Pornește” se vede tabla din fotografie
 let Z = null, bucla = null, lasata = 0, areRecord = false;              // lasata = piesa care a căzut deja cu Space: ea a sunat când a atins, nu mai sună la așezare
 const Sunet = G.creeazaSunet(SLUG), sunete = creeazaSunete(Sunet), M = creeazaMuzica({ slug: SLUG, laSchimbare: (s) => { if (s.panou) P.opreste(); } });
+// iPhone: contextul făcut la prima atingere rămâne „interrupted”, nu „suspended”; fără reluare, jocul tăcea până la a doua atingere
+Sunet.trezeste = () => { if (Sunet.ac && !["running", "closed"].includes(Sunet.ac.state)) Sunet.ac.resume().catch(() => { /* la gestul următor */ }); };
 const tremura = (x) => { if (P.mobil) try { navigator.vibrate?.(x); } catch { /* nu contează */ } };
 
 /* ─── Bordul ─── */

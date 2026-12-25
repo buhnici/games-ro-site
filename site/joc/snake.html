@@ -414,6 +414,8 @@ import { leagaRecomandare } from "./recomandare.js?v=1";
 const SLUG = "snake", LUNA = new Date().getMonth() + 1, J = S.stareInitiala(S.citesteRecord(G.depozit.get(S.CHEIE)));
 let Z = null, bucla = null, areRecord = false, pasare = 14;
 const Sunet = G.creeazaSunet(SLUG), sunete = creeazaSunete(Sunet), M = creeazaMuzica({ slug: SLUG, laSchimbare: (s) => { if (s.panou) P.opreste(); } });
+// iPhone: contextul făcut la prima atingere rămâne „interrupted”, nu „suspended”; fără reluare, jocul tăcea până la a doua atingere
+Sunet.trezeste = () => { if (Sunet.ac && !["running", "closed"].includes(Sunet.ac.state)) Sunet.ac.resume().catch(() => { /* la gestul următor */ }); };
 
 /* ─── Bordul ─── */
 let vazut = "";
